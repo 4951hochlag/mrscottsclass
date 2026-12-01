@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calculating Tax | Mr. Scott's Class</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="activity.js" defer></script>
+</head>
+<body>
+  <header class="page-header">
+    <div class="header-inner">
+      <a href="../">Back to Math</a>
+      <h1>Calculating Tax</h1>
+      <p>Use <strong>15%</strong> as the rounded Québec sales tax rate.</p>
+    </div>
+  </header>
+
+  <main>
+    <div class="progress">
+      <span id="progress"></span>
+      <span id="score"></span>
+    </div>
+
+    <section id="question" class="practice" aria-labelledby="product">
+      <div class="product">
+        <img id="photo" width="320" height="320" alt="">
+        <div class="product-details">
+          <h2 id="product" tabindex="-1"></h2>
+          <div class="price-tag">
+            <span>Price before tax</span>
+            <strong id="price"></strong>
+          </div>
+        </div>
+      </div>
+
+      <form id="answer-form" class="answer-panel" novalidate>
+        <h2>How much will you pay?</h2>
+        <label for="answer">Total price including tax</label>
+        <div class="money-field">
+          <span aria-hidden="true">$</span>
+          <input id="answer" type="text" inputmode="decimal" autocomplete="off"
+                 maxlength="16" placeholder="0.00" aria-describedby="rounding">
+        </div>
+        <p id="rounding" class="note">Round to the nearest cent.</p>
+        <p id="feedback" role="status"></p>
+
+        <button id="check" type="submit">Check answer</button>
+        <button id="next" type="button" hidden>Next question</button>
+
+        <details id="hint">
+          <summary>Show a hint</summary>
+          <ol>
+            <li>Multiply <span id="hint-price"></span> by <strong>0.15</strong> to find the tax.</li>
+            <li>Round the tax to the nearest cent, then add it to the price.</li>
+          </ol>
+        </details>
+      </form>
+    </section>
+
+    <section id="results" class="results" aria-labelledby="results-title" hidden>
+      <h2 id="results-title" tabindex="-1">Practice complete!</h2>
+      <p id="results-score"></p>
+      <button id="restart" type="button">Practise again</button>
+    </section>
+  </main>
+</body>
+</html>
