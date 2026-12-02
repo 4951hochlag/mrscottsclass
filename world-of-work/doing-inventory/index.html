@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#153c34">
+  <title>Doing Inventory | Mr. Scott's Class</title>
+  <link rel="stylesheet" href="inventory.css">
+  <script src="inventory.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="back" href="../">World of Work</a>
+      <div class="heading">
+        <span class="brand">LINKS Marketplace</span>
+        <h1>Doing Inventory</h1>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section id="setup" class="panel setup" aria-labelledby="setup-title">
+      <h2 id="setup-title" tabindex="-1">Set up your shift</h2>
+      <form id="setup-form">
+        <fieldset>
+          <legend>How many products will you check?</legend>
+          <div class="choices sizes">
+            <label><input type="radio" name="size" value="quick" checked><span><strong>Quick Check</strong><small>1–2 products</small></span></label>
+            <label><input type="radio" name="size" value="small"><span><strong>Small Stock Check</strong><small>3–4 products</small></span></label>
+            <label><input type="radio" name="size" value="large"><span><strong>Large Stock Check</strong><small>5–7 products</small></span></label>
+            <label><input type="radio" name="size" value="full"><span><strong>Full Inventory</strong><small>All 11 products</small></span></label>
+          </div>
+          <label class="size-picker" for="product-count">Number of products <select id="product-count"></select></label>
+        </fieldset>
+        <fieldset>
+          <legend>How will you do your stock check?</legend>
+          <div class="choices supports">
+            <label><input type="radio" name="support" value="guided" checked><span><strong>Count with help</strong><small>Tap products to count them, then record the total.</small></span></label>
+            <label><input type="radio" name="support" value="check"><span><strong>Count and check</strong><small>Count on your own and compare with the shelf target.</small></span></label>
+            <label><input type="radio" name="support" value="independent"><span><strong>Do a stock check</strong><small>Count, compare, and work out how many to bring.</small></span></label>
+          </div>
+        </fieldset>
+        <button class="primary" type="submit">Start shift</button>
+      </form>
+    </section>
+
+    <section id="shift" hidden aria-labelledby="shift-title">
+      <div class="shift-header">
+        <h2 id="shift-title"></h2>
+        <p id="progress"></p>
+      </div>
+      <div class="work-area">
+        <div class="panel clipboard">
+          <h3>Stock checklist</h3>
+          <ul id="checklist" class="checklist"></ul>
+          <div class="task">
+            <div class="task-heading">
+              <img id="product-photo" alt="" hidden>
+              <h3 id="current-product" tabindex="-1"></h3>
+            </div>
+            <form id="count-form" novalidate>
+              <label for="count-answer">How many are on the shelf?</label>
+              <button id="look-at-shelves" class="mobile-jump" type="button">Look at shelves</button>
+              <div class="answer-row">
+                <input id="count-answer" type="text" inputmode="numeric" autocomplete="off" maxlength="2" aria-describedby="feedback">
+                <button class="primary" type="submit">Check count</button>
+              </div>
+            </form>
+            <div id="compare" hidden>
+              <div class="stock-numbers">
+                <div>On the shelf <strong id="actual"></strong></div>
+                <div>Shelf target <strong id="target"></strong></div>
+              </div>
+              <h4 id="compare-heading" tabindex="-1">Does the shelf have enough?</h4>
+              <div class="compare-options" role="group" aria-labelledby="compare-heading">
+                <button type="button" data-status="low">Need more</button>
+                <button type="button" data-status="equal">Just right</button>
+                <button type="button" data-status="high">Too many</button>
+              </div>
+            </div>
+            <form id="restock-form" hidden novalidate>
+              <label for="restock-answer">How many more will you bring?</label>
+              <div class="answer-row">
+                <input id="restock-answer" type="text" inputmode="numeric" autocomplete="off" maxlength="2" aria-describedby="feedback">
+                <button class="primary" type="submit">Check amount</button>
+              </div>
+            </form>
+            <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+            <button id="next-product" class="primary" type="button" hidden>Next product</button>
+          </div>
+        </div>
+        <div class="panel shelf-panel" aria-labelledby="shelf-heading">
+          <div class="shelf-heading">
+            <h3 id="shelf-heading" tabindex="-1">Store shelves</h3>
+            <nav id="shelf-nav" aria-label="Choose a shelf"></nav>
+          </div>
+          <p id="shelf-instructions"></p>
+          <p id="tally" class="tally" role="status" hidden></p>
+          <div id="shelves"></div>
+          <button id="back-to-count" class="mobile-jump" type="button">Back to count</button>
+        </div>
+      </div>
+      <button id="exit-shift" class="quiet" type="button">Start over</button>
+      <dialog id="restart-dialog" aria-labelledby="restart-title">
+        <h2 id="restart-title">Start over?</h2>
+        <p>Your current stock check will end.</p>
+        <form method="dialog" class="actions">
+          <button value="cancel" autofocus>Keep working</button>
+          <button class="primary" value="restart">Start over</button>
+        </form>
+      </dialog>
+    </section>
+
+    <section id="summary" class="panel summary" hidden aria-labelledby="summary-title">
+      <h2 id="summary-title" tabindex="-1">Stock check complete</h2>
+      <p id="summary-message"></p>
+      <div id="restock-summary" class="restock-summary" hidden>
+        <h3>Restocking list</h3>
+        <ul id="restock-list"></ul>
+        <p id="no-restock" hidden>Every shelf spot has enough stock.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <caption>Your stock checklist</caption>
+          <thead><tr><th scope="col">Product</th><th scope="col">On the shelf</th><th scope="col" id="summary-target">Shelf target</th><th scope="col" id="summary-status">Stock check</th></tr></thead>
+          <tbody id="results"></tbody>
+        </table>
+      </div>
+      <div class="actions summary-actions">
+        <button id="new-shift" class="primary" type="button">New shift</button>
+        <button id="change-settings" type="button">Change settings</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
