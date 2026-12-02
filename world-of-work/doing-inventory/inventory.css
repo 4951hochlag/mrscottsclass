@@ -210,6 +210,8 @@ dialog { max-width: min(440px, calc(100% - 30px)); border: 1px solid var(--line)
 dialog::backdrop { background: #142e27a0; }
 dialog p { margin: 10px 0 15px; }
 .summary p { margin-top: 8px; }
+.first-try-mark, .first-try-legend { color: var(--green); font-weight: 800; }
+.first-try-mark { margin-inline-start: .4em; }
 .restock-summary { margin-top: 17px; padding: 13px 16px; background: var(--tint); border-radius: 10px; }
 .restock-summary ul { margin: 6px 0 0; padding-left: 20px; }
 .table-wrap { margin-top: 17px; overflow: auto; }

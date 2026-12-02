@@ -77,6 +77,7 @@ function startShift() {
     actual: randomInt(0, 10),
     target: randomInt(2, 10),
     stage: 'count',
+    attempts: { count: 0, restock: 0 },
     marked: new Set(),
   }));
   const shelfOrder = shuffle(items);
@@ -244,11 +245,13 @@ function selectProduct(product) {
   byId('current-product').focus();
 }
 
-function checkNumber(input, expected, retryMessage) {
+function checkNumber(input, expected, attemptType, retryMessage) {
   const value = input.value.trim();
-  if (!/^\d{1,2}$/.test(value) || Number(value) !== expected) {
+  const wholeNumber = /^\d{1,2}$/.test(value);
+  if (wholeNumber) shift.current.attempts[attemptType]++;
+  if (!wholeNumber || Number(value) !== expected) {
     input.setAttribute('aria-invalid', 'true');
-    announce(/^\d{1,2}$/.test(value) ? retryMessage : 'Enter a whole number.');
+    announce(wholeNumber ? retryMessage : 'Enter a whole number.');
     input.focus();
     input.select();
     return false;
@@ -266,6 +269,16 @@ function completeProduct(message) {
   nextButton.focus();
 }
 
+function markFirstTry(element, attempts) {
+  if (attempts === 1) {
+    const mark = make('span', '✓', 'first-try-mark');
+    mark.setAttribute('role', 'img');
+    mark.setAttribute('aria-label', 'Correct on the first try');
+    element.append(mark);
+  }
+  return element;
+}
+
 function showSummary() {
   const countsOnly = shift.support === 'guided';
   const showRestock = shift.support === 'independent';
@@ -275,7 +288,7 @@ function showSummary() {
   byId('no-restock').hidden = toRestock.length > 0;
   byId('restock-list').hidden = toRestock.length === 0;
   byId('restock-list').replaceChildren(...toRestock.map(product =>
-    make('li', `Bring ${restockAmount(product)} more · ${product.name}`)
+    markFirstTry(make('li', `Bring ${restockAmount(product)} more · ${product.name}`), product.attempts.restock)
   ));
   byId('summary-target').hidden = countsOnly;
   byId('summary-status').hidden = countsOnly;
@@ -283,7 +296,7 @@ function showSummary() {
     const row = make('tr');
     const heading = make('th', product.name);
     heading.scope = 'row';
-    row.append(heading, make('td', String(product.actual)));
+    row.append(heading, markFirstTry(make('td', String(product.actual)), product.attempts.count));
     if (!countsOnly) {
       row.append(make('td', String(product.target)), make('td', statusLabels[stockStatus(product)]));
     }
@@ -309,7 +322,7 @@ setupForm.addEventListener('submit', event => {
 byId('count-form').addEventListener('submit', event => {
   event.preventDefault();
   const product = shift.current;
-  if (!checkNumber(countAnswer, product.actual, 'Check the shelf again and count each item once.')) return;
+  if (!checkNumber(countAnswer, product.actual, 'count', 'Check the shelf again and count each item once.')) return;
   if (shift.support === 'guided') {
     completeProduct(`Count recorded: ${product.actual}.`);
     return;
@@ -346,7 +359,7 @@ for (const button of compareButtons) {
 byId('restock-form').addEventListener('submit', event => {
   event.preventDefault();
   const amount = restockAmount(shift.current);
-  if (checkNumber(restockAnswer, amount, 'Try subtracting the shelf count from the shelf target.')) {
+  if (checkNumber(restockAnswer, amount, 'restock', 'Try subtracting the shelf count from the shelf target.')) {
     completeProduct(`Add ${amount} to the restocking list.`);
   }
 });
