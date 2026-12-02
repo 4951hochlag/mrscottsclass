@@ -22,6 +22,7 @@ const shiftSizes = {
 };
 const statusLabels = { low: 'Need more', equal: 'Just right', high: 'Too many' };
 const shelfCapacity = 4;
+const itemsPerShelfRow = 5;
 
 const byId = id => document.getElementById(id);
 const setupForm = byId('setup-form');
@@ -175,10 +176,16 @@ function renderShelf(focusShelfButton = false) {
     const label = make('h4', product.name, 'shelf-label');
     label.id = `spot-${product.id}`;
     spot.setAttribute('aria-labelledby', label.id);
-    const units = make('div', '', 'units');
-    for (let index = 0; index < product.actual; index++) units.append(makeUnit(product, index));
-    if (product.actual === 0) units.append(make('p', 'Empty shelf spot', 'empty-spot'));
-    spot.append(label, units);
+    spot.append(label);
+    const rowCount = Math.max(1, Math.ceil(product.actual / itemsPerShelfRow));
+    for (let rowIndex = 0; rowIndex < rowCount; rowIndex++) {
+      const row = make('div', '', 'shelf-row');
+      const firstItem = rowIndex * itemsPerShelfRow;
+      const lastItem = Math.min(firstItem + itemsPerShelfRow, product.actual);
+      for (let index = firstItem; index < lastItem; index++) row.append(makeUnit(product, index));
+      if (product.actual === 0) row.append(make('p', 'Empty shelf spot', 'empty-spot'));
+      spot.append(row);
+    }
     return spot;
   });
   byId('shelves').replaceChildren(...spots);
