@@ -1,6 +1,6 @@
 /**
  * Nonfiction Reading backend. Deploy as a separate Apps Script web app.
- * Required script properties: TEACHER_PASSWORD and SPREADSHEET_ID.
+ * Set TEACHER_PASSWORD, then run setUpNonfictionReading from the editor.
  */
 const CLASSROOM_ORIGIN = 'https://4951hochlag.github.io';
 const STUDENT_INITIALS = ['A.D.', 'A.D.A.', 'G.A.', 'E.P.', 'G.M.', 'V.P.', 'M.F.', 'L.T.'];
@@ -145,7 +145,9 @@ function setUpNonfictionReading() {
   if ((properties.getProperty('TEACHER_PASSWORD') || '').length < 12) {
     throw new Error('Set a teacher password of at least 12 characters in Script Properties.');
   }
-  const book = SpreadsheetApp.openById(properties.getProperty('SPREADSHEET_ID'));
+  const storedId = properties.getProperty('SPREADSHEET_ID');
+  const book = storedId ? SpreadsheetApp.openById(storedId) : SpreadsheetApp.create('Mr. Scott’s Class – Nonfiction Reading Records');
+  if (!storedId) properties.setProperty('SPREADSHEET_ID', book.getId());
   [READINGS_TAB, ATTEMPTS_TAB].forEach(name => {
     const tab = book.getSheetByName(name) || book.insertSheet(name);
     if (!tab.getLastRow()) {
