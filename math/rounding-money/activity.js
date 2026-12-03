@@ -15,6 +15,8 @@ const feedback = byId('feedback');
 const check = byId('check');
 const next = byId('next');
 const send = byId('send-teacher');
+const digitHelp = byId('digit-help');
+const digitFeedback = byId('digit-feedback');
 
 let level;
 let questions = [];
@@ -77,6 +79,31 @@ function roundingReason(amount) {
   return `The third digit is ${digit}. Add 1 to the hundredths digit and drop the third digit.`;
 }
 
+function selectDigit(selected) {
+  const previous = digitHelp.querySelector('button[aria-pressed="true"]');
+  previous?.setAttribute('aria-pressed', 'false');
+  selected.setAttribute('aria-pressed', 'true');
+  const digit = Number(selected.textContent);
+  const amount = questions[questionIndex];
+  const match = digit === amount % 10;
+  digitFeedback.dataset.match = String(match);
+  if (!match) {
+    digitFeedback.textContent = `You chose ${digit}. Look at the third digit of ${formatAmount(amount)} and try again.`;
+    return;
+  }
+  const rule = digit >= 5 ? 'Round up.' : digit === 0 ? 'Keep the hundredths digit the same.' : 'Round down.';
+  digitFeedback.textContent = `You found ${digit}. ${rule}`;
+}
+
+for (let digit = 9; digit >= 0; digit--) {
+  const tick = document.createElement('button');
+  tick.type = 'button';
+  tick.textContent = String(digit);
+  tick.setAttribute('aria-pressed', 'false');
+  tick.addEventListener('click', () => selectDigit(tick));
+  byId(digit >= 5 ? 'up-digits' : 'down-digits').append(tick);
+}
+
 function showQuestion() {
   attempts = 0;
   firstAnswer = null;
@@ -88,6 +115,8 @@ function showQuestion() {
   answer.removeAttribute('aria-invalid');
   feedback.className = '';
   feedback.textContent = '';
+  digitHelp.querySelector('button[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
+  digitFeedback.textContent = '';
   check.hidden = false;
   next.hidden = true;
   byId('question-title').focus();
@@ -105,6 +134,7 @@ byId('level-form').addEventListener('submit', event => {
   results = [];
   questionIndex = 0;
   sent = false;
+  digitHelp.open = false;
   byId('round-level').textContent = `Level ${level}`;
   byId('results').hidden = true;
   byId('question').hidden = false;

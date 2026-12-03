@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rounding Money | Mr. Scott's Class</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=number-line">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
   <script src="../../shared/send-to-teacher.js?v=20261015subject" defer></script>
-  <script src="activity.js" defer></script>
+  <script src="activity.js?v=number-line" defer></script>
 </head>
 <body>
   <header class="page-header">
@@ -72,20 +72,40 @@
         </div>
         <h3 id="question-title" aria-describedby="amount" tabindex="-1">Round this amount to the nearest cent</h3>
         <p id="amount" class="amount"></p>
-        <form id="answer-form" novalidate>
-          <label for="answer">Your rounded amount</label>
-          <div class="controls answer-controls">
-            <div class="money-field">
-              <span aria-hidden="true">$</span>
-              <input id="answer" type="text" inputmode="decimal" autocomplete="off" maxlength="12"
-                     placeholder="0.00" aria-describedby="answer-format">
+        <div class="question-tools">
+          <form id="answer-form" novalidate>
+            <label for="answer">Your rounded amount</label>
+            <div class="controls answer-controls">
+              <div class="money-field">
+                <span aria-hidden="true">$</span>
+                <input id="answer" type="text" inputmode="decimal" autocomplete="off" maxlength="12"
+                       placeholder="0.00" aria-describedby="answer-format">
+              </div>
+              <button id="check" type="submit">Check answer</button>
+              <button id="next" type="button" hidden>Next question</button>
             </div>
-            <button id="check" type="submit">Check answer</button>
-            <button id="next" type="button" hidden>Next question</button>
-          </div>
-          <p id="answer-format">Use two digits after the decimal.</p>
-          <p id="feedback" role="status"></p>
-        </form>
+            <p id="answer-format">Use two digits after the decimal.</p>
+            <p id="feedback" role="status"></p>
+          </form>
+          <details id="digit-help" class="digit-help">
+            <summary>Use the number line</summary>
+            <p>Find the third digit after the decimal. Tap that digit on the line.</p>
+            <p id="digit-feedback" role="status"></p>
+            <div id="digit-line" role="group" aria-label="Thousandths digits on a vertical number line">
+              <div class="digit-band round-up" role="group" aria-labelledby="round-up-label">
+                <div id="up-digits" class="digit-ticks"></div>
+                <h4 id="round-up-label">5–9 <span>Round up</span></h4>
+              </div>
+              <div class="digit-band round-down" role="group" aria-labelledby="round-down-label">
+                <div id="down-digits" class="digit-ticks"></div>
+                <div>
+                  <h4 id="round-down-label">1–4 <span>Round down</span></h4>
+                  <p>0 also keeps the hundredths digit the same.</p>
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
       </div>
 
       <section id="results" aria-labelledby="results-title" hidden>
