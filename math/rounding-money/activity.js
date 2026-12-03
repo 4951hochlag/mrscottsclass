@@ -52,7 +52,7 @@ function newAmount(kind) {
   const dollars = randomInt(0, 8);
   const tenths = kind === 'dollars' ? 9 : randomInt(0, kind === 'tenths' ? 8 : 9);
   const hundredths = kind === 'tenths' || kind === 'dollars' ? 9 : randomInt(0, kind === 'up' ? 8 : 9);
-  const thousandths = kind === 'down' ? randomInt(0, 4) : randomInt(5, 9);
+  const thousandths = kind === 'down' ? randomInt(1, 4) : randomInt(5, 9);
   return dollars * 1000 + tenths * 100 + hundredths * 10 + thousandths;
 }
 
@@ -91,11 +91,11 @@ function selectDigit(selected) {
     digitFeedback.textContent = `You chose ${digit}. Look at the third digit of ${formatAmount(amount)} and try again.`;
     return;
   }
-  const rule = digit >= 5 ? 'Round up.' : digit === 0 ? 'Keep the hundredths digit the same.' : 'Round down.';
+  const rule = digit >= 5 ? 'Round up.' : 'Round down.';
   digitFeedback.textContent = `You found ${digit}. ${rule}`;
 }
 
-for (let digit = 9; digit >= 0; digit--) {
+for (let digit = 9; digit >= 1; digit--) {
   const tick = document.createElement('button');
   tick.type = 'button';
   tick.textContent = String(digit);

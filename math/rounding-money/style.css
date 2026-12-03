@@ -109,7 +109,6 @@ button:disabled { opacity: .55; cursor: default; }
 }
 .digit-band h4 { margin: 0; font-size: 1.075rem; }
 .digit-band h4 span { display: block; }
-.digit-band p { margin: 6px 0 0; }
 .round-up { background: #ebeefa; }
 .round-down { background: #eaf5f5; border-top: 2px solid #5d7488; }
 .digit-ticks { position: relative; display: grid; justify-items: start; }
