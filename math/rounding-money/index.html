@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rounding Money | Mr. Scott's Class</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <script src="../../shared/send-to-teacher.js?v=20261015subject" defer></script>
+  <script src="activity.js" defer></script>
+</head>
+<body>
+  <header class="page-header">
+    <div class="shell">
+      <a href="../">Back to Math</a>
+      <h1>Rounding Money</h1>
+      <p>Round to the nearest hundredth, or the nearest cent.</p>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="panel guide" aria-labelledby="guide-title">
+      <h2 id="guide-title">How to round</h2>
+      <p>Find the <strong>hundredths digit</strong> (second after the decimal). Look one place to the right at the <strong>thousandths digit</strong> (third after the decimal).</p>
+      <div class="rules">
+        <div>
+          <h3>1–4 · Round down</h3>
+          <p>Keep the hundredths digit. A 0 also means keep it.</p>
+          <p class="example">$4.32<mark>3</mark> becomes <strong>$4.32</strong></p>
+        </div>
+        <div>
+          <h3>5–9 · Round up</h3>
+          <p>Add 1 to the hundredths digit.</p>
+          <p class="example">$4.32<mark>7</mark> becomes <strong>$4.33</strong></p>
+        </div>
+      </div>
+      <p>Drop the third digit. Write your answer with <strong>two digits after the decimal</strong>.</p>
+      <h3>When a 9 has to round up</h3>
+      <div class="rules carries">
+        <div>
+          <h4>The tenths digit changes</h4>
+          <p class="example">$3.4<strong>9</strong><mark>6</mark> becomes <strong>$3.50</strong></p>
+          <p>The 9 in the hundredths place turns to 0. Add 1 to the 4 in the tenths place.</p>
+        </div>
+        <div>
+          <h4>The dollars change</h4>
+          <p class="example">$6.<strong>99</strong><mark>5</mark> becomes <strong>$7.00</strong></p>
+          <p>Both 9s turn to 0. Add 1 to the dollars.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel practice" aria-labelledby="practice-title">
+      <h2 id="practice-title">Practise</h2>
+      <form id="level-form">
+        <label for="level">Choose a level</label>
+        <div class="controls">
+          <select id="level">
+            <option value="1">Level 1 · Hundredths</option>
+            <option value="2">Level 2 · Hundredths and tenths</option>
+            <option value="3">Level 3 · Hundredths, tenths and dollars</option>
+          </select>
+          <button type="submit">Start round</button>
+        </div>
+        <p id="level-note"></p>
+      </form>
+
+      <div id="question" hidden>
+        <div class="progress">
+          <span id="round-level"></span>
+          <span id="progress"></span>
+        </div>
+        <h3 id="question-title" aria-describedby="amount" tabindex="-1">Round this amount to the nearest cent</h3>
+        <p id="amount" class="amount"></p>
+        <form id="answer-form" novalidate>
+          <label for="answer">Your rounded amount</label>
+          <div class="controls answer-controls">
+            <div class="money-field">
+              <span aria-hidden="true">$</span>
+              <input id="answer" type="text" inputmode="decimal" autocomplete="off" maxlength="12"
+                     placeholder="0.00" aria-describedby="answer-format">
+            </div>
+            <button id="check" type="submit">Check answer</button>
+            <button id="next" type="button" hidden>Next question</button>
+          </div>
+          <p id="answer-format">Use two digits after the decimal.</p>
+          <p id="feedback" role="status"></p>
+        </form>
+      </div>
+
+      <section id="results" aria-labelledby="results-title" hidden>
+        <h3 id="results-title" tabindex="-1">Round complete!</h3>
+        <p id="results-score"></p>
+        <ol id="review" class="review"></ol>
+        <button id="send-teacher" type="button" disabled>Send to Teacher</button>
+        <p id="send-note" role="status"></p>
+      </section>
+    </section>
+    <noscript>Turn on JavaScript to practise rounding money.</noscript>
+  </main>
+</body>
+</html>
