@@ -158,3 +158,63 @@ button:disabled { opacity: .55; cursor: default; }
   .rules { grid-template-columns: 1fr; }
   #level-form .controls > * { width: 100%; }
 }
+
+.carry-line {
+  padding: 2rem 2rem 3.5rem;
+  margin: 0 0 8px;
+  font-variant-numeric: tabular-nums;
+}
+.carry-track { position: relative; height: 4px; background: #42566b; }
+.carry-amount, .carry-dot, .carry-label { position: absolute; transform: translateX(-50%); }
+.carry-amount {
+  bottom: 13px;
+  left: var(--start);
+  padding: 0 6px;
+  border-radius: 4px;
+  background: #ffde98;
+  font-weight: 700;
+}
+.carry-dot {
+  z-index: 1;
+  top: 50%;
+  left: var(--start);
+  transform: translate(-50%, -50%);
+  height: 16px;
+  width: 16px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #97500c;
+  box-shadow: 0 0 0 1px #97500c;
+  transition: left 480ms ease-in-out, background-color 180ms ease;
+}
+.carry-label { top: 14px; padding: 0 3px; text-align: center; font-weight: 700; }
+.carry-label::before {
+  content: '';
+  position: absolute;
+  top: -17px;
+  left: 50%;
+  height: 10px;
+  border-left: 2px solid #42566b;
+}
+.carry-low { left: 0; }
+.carry-half { left: 50%; }
+.carry-half small { display: block; color: #44566a; font-size: .875rem; font-weight: 400; }
+.carry-high { left: 100%; }
+.carry-rounded .carry-dot { left: 100%; background: #136743; box-shadow: 0 0 0 1px #136743; }
+.carry-rounded .carry-high, .carry-rounded .changed-digits {
+  border-radius: 4px;
+  background: #ccebdc;
+  color: #104c33;
+}
+.carry-toggle { margin-bottom: 12px; }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .carry-dot { transition: none; }
+}

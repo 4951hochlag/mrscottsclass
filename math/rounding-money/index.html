@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rounding Money | Mr. Scott's Class</title>
-  <link rel="stylesheet" href="style.css?v=guide-number-line">
+  <link rel="stylesheet" href="style.css?v=carry-number-lines">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
   <script src="../../shared/send-to-teacher.js?v=20261015subject" defer></script>
-  <script src="activity.js?v=digits-1-to-9" defer></script>
+  <script src="activity.js?v=carry-number-lines" defer></script>
 </head>
 <body>
   <header class="page-header">
@@ -52,16 +52,39 @@
         </div>
       </div>
       <p>Drop the third digit. Write your answer with <strong>two digits after the decimal</strong>.</p>
-      <h3>When a 9 has to round up</h3>
+      <h3 id="rounding-carries">When a 9 has to round up</h3>
+      <p>If the dot is at the halfway mark or to its right, round up to the next cent.</p>
       <div class="rules carries">
         <div>
           <h4>The tenths digit changes</h4>
-          <p class="example">$3.4<strong>9</strong><mark>6</mark> becomes <strong>$3.50</strong></p>
+          <p class="example">$3.4<strong>9</strong><mark>6</mark> becomes <strong>$3.<span class="changed-digits">50</span></strong></p>
+          <div class="carry-line" style="--start: 60%" role="img" aria-label="$3.496 is just past halfway between $3.49 and $3.50.">
+            <div class="carry-track" aria-hidden="true">
+              <span class="carry-amount">$3.496</span>
+              <span class="carry-dot"></span>
+              <span class="carry-label carry-low">$3.49</span>
+              <span class="carry-label carry-half">$3.495<small>Halfway</small></span>
+              <span class="carry-label carry-high">$3.50</span>
+            </div>
+          </div>
+          <button class="carry-toggle" type="button" hidden>Round to the nearest cent</button>
+          <p class="carry-status visually-hidden" role="status"></p>
           <p>The 9 in the hundredths place turns to 0. Add 1 to the 4 in the tenths place.</p>
         </div>
         <div>
           <h4>The dollars change</h4>
-          <p class="example">$6.<strong>99</strong><mark>5</mark> becomes <strong>$7.00</strong></p>
+          <p class="example">$6.<strong>99</strong><mark>5</mark> becomes <strong>$<span class="changed-digits">7.00</span></strong></p>
+          <div class="carry-line" style="--start: 50%" role="img" aria-label="$6.995 is exactly halfway between $6.99 and $7.00.">
+            <div class="carry-track" aria-hidden="true">
+              <span class="carry-amount">$6.995</span>
+              <span class="carry-dot"></span>
+              <span class="carry-label carry-low">$6.99</span>
+              <span class="carry-label carry-half">$6.995<small>Halfway</small></span>
+              <span class="carry-label carry-high">$7.00</span>
+            </div>
+          </div>
+          <button class="carry-toggle" type="button" hidden>Round to the nearest cent</button>
+          <p class="carry-status visually-hidden" role="status"></p>
           <p>Both 9s turn to 0. Add 1 to the dollars.</p>
         </div>
       </div>

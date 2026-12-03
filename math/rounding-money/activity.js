@@ -273,3 +273,16 @@ if (window.MrScottSendToTeacher) {
 }
 
 updateLevelNote();
+
+for (const button of document.querySelectorAll('.carry-toggle')) {
+  const example = button.parentElement;
+  const roundedAmount = example.querySelector('.carry-high').textContent;
+  const originalAmount = example.querySelector('.carry-amount').textContent;
+  const status = example.querySelector('.carry-status');
+  button.hidden = false;
+  button.addEventListener('click', () => {
+    const rounded = example.classList.toggle('carry-rounded');
+    button.textContent = rounded ? 'Show the original amount' : 'Round to the nearest cent';
+    status.textContent = rounded ? `Rounded up to ${roundedAmount}.` : `Back to ${originalAmount}.`;
+  });
+}
