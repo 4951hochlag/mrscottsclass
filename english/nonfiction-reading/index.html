@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nonfiction Reading | Mr. Scott’s Class</title>
+  <link rel="stylesheet" href="reading.css">
+  <script defer src="config.js"></script>
+  <script defer src="reading.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap">
+      <a href="../">Back to English</a>
+      <h1>Nonfiction Reading</h1>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <nav aria-label="App entrances" class="entrances">
+      <button type="button" id="student-entrance" aria-pressed="true">Student entrance</button>
+      <button type="button" id="teacher-entrance" aria-pressed="false">Teacher entrance</button>
+    </nav>
+    <p id="status" role="status"></p>
+
+    <section class="panel narrow" id="student-login" aria-labelledby="student-login-title">
+      <h2 id="student-login-title">Choose your initials</h2>
+      <form id="student-form">
+        <label for="initials">Student initials</label>
+        <select id="initials" required>
+          <option value="">Select your initials</option>
+        </select>
+        <button class="primary" type="submit">Open My Progress</button>
+      </form>
+    </section>
+
+    <section id="student-home" hidden aria-labelledby="progress-title">
+      <div class="section-header">
+        <div><h2 id="progress-title" tabindex="-1">My Progress</h2><p id="student-summary"></p></div>
+        <button type="button" id="student-signout">Change initials</button>
+      </div>
+      <ul class="card-list" id="student-readings"></ul>
+    </section>
+
+    <div id="activity" hidden>
+      <div class="section-header">
+        <button type="button" id="activity-back">My Progress</button>
+      </div>
+      <div class="workspace">
+        <article class="panel passage" id="passage" aria-labelledby="reading-title">
+          <h2 id="reading-title" tabindex="-1"></h2>
+          <div id="reading-text"></div>
+        </article>
+        <section class="panel" aria-labelledby="questions-title">
+          <h2 id="questions-title">Questions</h2>
+          <form id="answers-form"></form>
+        </section>
+      </div>
+    </div>
+
+    <section class="panel narrow" id="student-result" hidden aria-labelledby="result-title">
+      <h2 id="result-title" tabindex="-1">Reading complete</h2>
+      <p id="result-reading"></p>
+      <p id="result-score" class="result-score"></p>
+      <p id="result-best"></p>
+      <p id="result-written" hidden>Your written answers have been saved for your teacher.</p>
+      <div class="actions">
+        <button class="primary" type="button" id="result-progress">My Progress</button>
+        <button type="button" id="result-redo">Redo questions</button>
+      </div>
+    </section>
+
+    <section class="panel narrow" id="teacher-login" hidden aria-labelledby="teacher-login-title">
+      <h2 id="teacher-login-title">Teacher sign-in</h2>
+      <form id="teacher-form">
+        <label for="password">Teacher password</label>
+        <input id="password" type="password" required autocomplete="current-password">
+        <button class="primary" type="submit">Sign in</button>
+      </form>
+    </section>
+
+    <section id="teacher-home" hidden aria-labelledby="teacher-title">
+      <div class="section-header">
+        <h2 id="teacher-title" tabindex="-1">Teacher dashboard</h2>
+        <div class="actions">
+          <button type="button" id="teacher-refresh">Refresh progress</button>
+          <button type="button" id="teacher-signout">Sign out</button>
+        </div>
+      </div>
+      <div class="workspace">
+        <section class="panel" aria-labelledby="manage-title">
+          <div class="section-header">
+            <h3 id="manage-title">Readings</h3>
+            <button type="button" class="primary" id="add-reading">Add a reading</button>
+          </div>
+          <ul class="card-list" id="teacher-readings"></ul>
+        </section>
+        <section class="panel" aria-labelledby="class-progress-title">
+          <h3 id="class-progress-title">Class progress</h3>
+          <label for="filter-student">Student</label>
+          <select id="filter-student"><option value="">All students</option></select>
+          <label for="filter-reading">Reading</label>
+          <select id="filter-reading"><option value="">All readings</option></select>
+          <div id="class-progress"></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="panel editor" id="editor" hidden aria-labelledby="editor-title">
+      <h2 id="editor-title" tabindex="-1">Add a reading</h2>
+      <form id="reading-form">
+        <label for="edit-title">Reading title</label>
+        <input required id="edit-title" maxlength="100">
+        <label for="edit-text">Passage</label>
+        <textarea required id="edit-text" rows="8" maxlength="12000"></textarea>
+        <h3>Questions</h3>
+        <div id="editor-questions"></div>
+        <div class="actions">
+          <button type="button" id="add-choice">Add multiple choice</button>
+          <button type="button" id="add-written">Add short answer</button>
+        </div>
+        <div class="actions">
+          <button class="primary" type="submit">Save reading</button>
+          <button type="button" id="editor-cancel">Cancel</button>
+        </div>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

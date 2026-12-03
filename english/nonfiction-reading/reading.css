@@ -1,0 +1,74 @@
+:root {
+  color-scheme: light;
+  --ink: #182f2a;
+  --muted: #425952;
+  --green: #116044;
+  --dark: #11382e;
+  --mint: #d9f2e4;
+  --border: #bacbc1;
+  --paper: #fff;
+  --canvas: #f0f5f0;
+  font-family: "Atkinson Hyperlegible Next", "Segoe UI", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--canvas);
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+h1, h2, h3, p { margin: 0; }
+h3 { font-size: 1.15rem; }
+a { color: var(--green); }
+button, input, select, textarea { font: inherit; }
+button, input:not([type="radio"]), select, textarea { min-height: 2.75rem; border: 1px solid var(--border); border-radius: .55rem; color: var(--ink); background: white; }
+button { cursor: pointer; padding: .55rem .8rem; font-weight: 700; }
+button:hover, button[aria-pressed="true"] { border-color: var(--green); background: var(--mint); }
+button:disabled { opacity: .65; cursor: wait; }
+.primary { background: var(--green); color: white; border-color: var(--green); }
+.primary:hover { background: var(--dark); }
+:focus-visible { outline: 3px solid #ad580f; outline-offset: 3px; }
+input:not([type="radio"]), select, textarea { width: 100%; padding: .45rem .6rem; }
+input[type="radio"] { width: 1.2rem; height: 1.2rem; accent-color: var(--green); flex: 0 0 auto; margin: 0; }
+textarea { resize: vertical; }
+label { font-weight: 650; }
+form { display: grid; gap: .6rem; }
+form > button, form > .actions { justify-self: start; }
+.wrap { width: min(72rem, calc(100% - 2rem)); margin-inline: auto; }
+.masthead { padding-block: 1.1rem 1.45rem; background: var(--dark); color: white; border-bottom: 5px solid #8cceac; }
+.masthead a { color: #e2f5e9; }
+h1 { margin-top: .35rem; font: bold clamp(1.9rem, 5vw, 2.8rem)/1.1 Georgia, serif; }
+main { padding-block: 1.2rem 2rem; }
+.entrances, .actions, .section-header { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+.section-header { justify-content: space-between; margin-bottom: .8rem; }
+#status:not(:empty) { margin-top: .8rem; padding: .65rem .85rem; color: #493410; background: #fff1cb; border-radius: .55rem; }
+main > section, #activity { margin-top: 1.15rem; }
+.panel { border: 1px solid var(--border); border-radius: .85rem; padding: clamp(1rem, 3vw, 1.7rem); background: white; }
+.panel > h2, .panel > h3 { margin-bottom: .65rem; }
+.narrow { max-width: 31rem; }
+.editor { max-width: 49rem; }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.passage p { font-size: 1.14rem; line-height: 1.65; white-space: pre-line; overflow-wrap: anywhere; }
+.passage p + p { margin-top: .85rem; }
+.card-list { display: grid; gap: .65rem; padding: 0; margin: 0; list-style-type: none; }
+.card-list > li, .attempt-list > li { border: 1px solid var(--border); border-radius: .6rem; padding: .75rem; background: var(--paper); overflow-wrap: anywhere; }
+#student-readings { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.card-list p, #student-summary { margin-block: .35rem .65rem; color: var(--muted); }
+.card-list button + button { margin-left: .4rem; }
+fieldset { min-inline-size: 0; border: 1px solid var(--border); border-radius: .6rem; padding: .65rem; margin: .25rem 0; }
+legend { font-weight: 700; padding-inline: .2rem; }
+.choice { display: flex; align-items: center; gap: .65rem; min-height: 2.75rem; margin-block: .25rem; padding: .45rem; border-radius: .4rem; cursor: pointer; font-weight: 500; }
+.choice:has(input:checked) { background: var(--mint); }
+#result-score { font-size: 1.6rem; color: var(--green); font-weight: 750; margin-block: .55rem; }
+#result-written { margin-top: .75rem; }
+#student-result .actions, .editor .actions { margin-top: .75rem; }
+#class-progress-title ~ label { display: block; margin-top: .5rem; }
+.progress-record { margin-top: .7rem; border-top: 1px solid var(--border); padding-top: .65rem; }
+summary { cursor: pointer; font-weight: 680; }
+.attempt-list { display: grid; gap: .45rem; list-style-type: none; padding: 0; }
+.attempt-list p { white-space: pre-wrap; margin-top: .4rem; }
+.question-editor { display: grid; gap: .4rem; }
+.choice-editor { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .5rem; }
+.question-editor > button { justify-self: start; }
+@media (max-width: 49rem) {
+  .workspace { grid-template-columns: minmax(0, 1fr); }
+}
