@@ -99,7 +99,7 @@ button:disabled { opacity: .55; cursor: default; }
 #digit-feedback { font-weight: 700; }
 #digit-feedback[data-match="true"] { color: #136743; }
 #digit-feedback[data-match="false"] { color: #85450e; }
-#digit-line { margin-bottom: 12px; overflow: hidden; border: 1px solid #a6bac6; border-radius: 10px; }
+.digit-line { margin-bottom: 12px; overflow: hidden; border: 1px solid #a6bac6; border-radius: 10px; }
 .digit-band {
   display: grid;
   grid-template-columns: 4rem minmax(0, 1fr);
@@ -118,6 +118,17 @@ button:disabled { opacity: .55; cursor: default; }
   inset: 0 auto 0 0;
   border-left: 2px solid #42566b;
 }
+.guide-line .digit-band { grid-template-columns: 2.75rem minmax(0, 1fr); }
+.guide-line p { margin-bottom: 4px; }
+.guide-line p:last-child { margin-bottom: 0; }
+.guide-ticks > span {
+  position: relative;
+  margin-left: 12px;
+  padding: 0 7px;
+  min-height: 24px;
+  color: #123e4c;
+  font-weight: 700;
+}
 .digit-ticks button {
   position: relative;
   margin-left: 12px;
@@ -128,7 +139,7 @@ button:disabled { opacity: .55; cursor: default; }
   background: transparent;
   color: #123e4c;
 }
-.digit-ticks button::before {
+.digit-ticks button::before, .guide-ticks > span::before {
   content: '';
   position: absolute;
   top: 50%;
