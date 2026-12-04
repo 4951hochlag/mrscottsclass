@@ -29,6 +29,12 @@ const setupForm = byId('setup-form');
 const productCount = byId('product-count');
 const countAnswer = byId('count-answer');
 const restockAnswer = byId('restock-answer');
+const stockroomAnswer = byId('stockroom-answer');
+const stockroomPrompts = {
+  stockroom: 'How many are in the stockroom?',
+  bring: 'How many can you bring to the shelf?',
+  shortage: 'How many are still needed on the shelf?',
+};
 const nextButton = byId('next-product');
 const compareButtons = [...document.querySelectorAll('[data-status]')];
 const feedback = byId('feedback');
@@ -69,16 +75,36 @@ function showScreen(screen) {
   for (const id of screens) byId(id).hidden = id !== screen;
 }
 
+function stockroomInventory(scenario) {
+  const target = randomInt(2, 10);
+  if (scenario === 'full') return { target, actual: randomInt(target, 10), stockroom: randomInt(0, 10) };
+
+  const actual = randomInt(0, target - (scenario === 'short' ? 2 : 1));
+  const needed = target - actual;
+  let stockroom = 0;
+  if (scenario === 'enough') stockroom = randomInt(needed, 10);
+  if (scenario === 'short') stockroom = randomInt(1, needed - 1);
+  return { target, actual, stockroom };
+}
+
 function startShift() {
   const { name } = shiftSizes[setupForm.elements.size.value];
   const selected = shuffle(products).slice(0, Number(productCount.value));
-  const items = selected.map(([name, id]) => ({
+  const support = setupForm.elements.support.value;
+  const scenarios = [];
+  if (support === 'stockroom') {
+    const [first, other] = shuffle(['enough', 'short']);
+    scenarios.push(first, ...shuffle([other, 'full', 'empty']));
+  }
+  const items = selected.map(([name, id], index) => ({
     name, id,
-    actual: randomInt(0, 10),
-    target: randomInt(2, 10),
+    ...(support === 'stockroom'
+      ? stockroomInventory(scenarios[index % scenarios.length])
+      : { actual: randomInt(0, 10), target: randomInt(2, 10) }),
     stage: 'count',
-    attempts: { count: 0, restock: 0 },
+    attempts: { count: 0, restock: 0, stockroom: 0, bring: 0, shortage: 0 },
     marked: new Set(),
+    moved: 0,
   }));
   const shelfOrder = shuffle(items);
   const shelves = [];
@@ -87,7 +113,7 @@ function startShift() {
     for (const item of shelf) item.shelf = shelves.length;
     shelves.push(shelf);
   }
-  shift = { name, support: setupForm.elements.support.value, items, shelves, current: items[0], shelf: 0 };
+  shift = { name, support, items, shelves, current: items[0], shelf: 0 };
   byId('shift-title').textContent = name;
   showScreen('shift');
   selectProduct(items[0]);
@@ -155,8 +181,51 @@ function makeUnit(product, index) {
   return unit;
 }
 
+function renderShelfSpot(product, quantity, location = product.name) {
+  const stockroom = location === 'In the stockroom';
+  const spot = make('section', '', 'shelf-spot');
+  spot.classList.toggle('highlight', canMark(product));
+  spot.classList.toggle('stockroom-spot', stockroom);
+  const label = make('h4', location, 'shelf-label');
+  label.id = stockroom ? 'stockroom-spot' : 'spot-' + product.id;
+  spot.setAttribute('aria-labelledby', label.id);
+  spot.append(label);
+  const rowCount = Math.max(1, Math.ceil(quantity / itemsPerShelfRow));
+  for (let rowIndex = 0; rowIndex < rowCount; rowIndex++) {
+    const row = make('div', '', 'shelf-row');
+    const firstItem = rowIndex * itemsPerShelfRow;
+    const lastItem = Math.min(firstItem + itemsPerShelfRow, quantity);
+    for (let index = firstItem; index < lastItem; index++) row.append(makeUnit(product, index));
+    if (quantity === 0) {
+      row.append(make('p', stockroom ? 'Empty stockroom spot' : 'Empty shelf spot', 'empty-spot'));
+    }
+    spot.append(row);
+  }
+  return spot;
+}
+
 function renderShelf(focusShelfButton = false) {
   const nav = byId('shelf-nav');
+  const product = shift.current;
+  const roomView = shift.support === 'stockroom' && (
+    product.stage in stockroomPrompts || product.stage === 'transfer' || product.stage === 'done'
+  );
+  byId('shelf-heading').textContent = roomView ? 'Shelf and Stockroom' : 'Store shelves';
+  const instructions = byId('shelf-instructions');
+  const back = byId('back-to-count');
+  if (roomView) {
+    nav.hidden = true;
+    instructions.hidden = true;
+    back.hidden = !(product.stage in stockroomPrompts);
+    back.textContent = 'Back to answer';
+    byId('shelves').replaceChildren(
+      renderShelfSpot(product, product.actual + product.moved, 'On the shelf'),
+      renderShelfSpot(product, product.stockroom - product.moved, 'In the stockroom')
+    );
+    updateTally();
+    return;
+  }
+
   const controls = shift.shelves.map((_, index) => {
     const button = make('button', `Shelf ${index + 1}`);
     button.type = 'button';
@@ -172,27 +241,13 @@ function renderShelf(focusShelfButton = false) {
   nav.hidden = controls.length === 1;
   if (focusShelfButton) controls[shift.shelf].focus();
 
-  const spots = shift.shelves[shift.shelf].map(product => {
-    const spot = make('section', '', canMark(product) ? 'shelf-spot highlight' : 'shelf-spot');
-    const label = make('h4', product.name, 'shelf-label');
-    label.id = `spot-${product.id}`;
-    spot.setAttribute('aria-labelledby', label.id);
-    spot.append(label);
-    const rowCount = Math.max(1, Math.ceil(product.actual / itemsPerShelfRow));
-    for (let rowIndex = 0; rowIndex < rowCount; rowIndex++) {
-      const row = make('div', '', 'shelf-row');
-      const firstItem = rowIndex * itemsPerShelfRow;
-      const lastItem = Math.min(firstItem + itemsPerShelfRow, product.actual);
-      for (let index = firstItem; index < lastItem; index++) row.append(makeUnit(product, index));
-      if (product.actual === 0) row.append(make('p', 'Empty shelf spot', 'empty-spot'));
-      spot.append(row);
-    }
-    return spot;
-  });
+  const spots = shift.shelves[shift.shelf].map(item =>
+    renderShelfSpot(item, item.actual + item.moved)
+  );
   byId('shelves').replaceChildren(...spots);
-  const instructions = byId('shelf-instructions');
-  instructions.hidden = shift.current.stage !== 'count';
-  byId('back-to-count').hidden = instructions.hidden;
+  instructions.hidden = product.stage !== 'count';
+  back.hidden = instructions.hidden;
+  back.textContent = 'Back to count';
   const instruction = shift.support === 'guided'
     ? 'Tap each item you count.'
     : 'Find the product on the shelves and count each item.';
@@ -212,6 +267,34 @@ function restockAmount(product) {
   return Math.max(0, product.target - product.actual);
 }
 
+function plannedTransfer(product) {
+  return Math.min(restockAmount(product), product.stockroom);
+}
+
+function renderStockroomTask(product) {
+  const { stage } = product;
+  const answering = stage in stockroomPrompts;
+  byId('stockroom-form').hidden = !answering;
+  byId('transfer').hidden = stage !== 'transfer';
+  if (stage === 'transfer') {
+    byId('transfer-progress').textContent = product.moved + ' of ' + plannedTransfer(product) + ' moved';
+  }
+  if (!answering) return;
+
+  byId('stockroom-question').textContent = stockroomPrompts[stage];
+  const facts = byId('stockroom-facts');
+  facts.hidden = stage === 'stockroom';
+  if (stage === 'stockroom') return;
+  const numbers = stage === 'bring'
+    ? [['Shelf needs', restockAmount(product)], ['In the stockroom', product.stockroom]]
+    : [['On the shelf now', product.actual + product.moved], ['Shelf target', product.target]];
+  facts.replaceChildren(...numbers.map(([label, amount]) => {
+    const fact = make('div', label);
+    fact.append(make('strong', String(amount)));
+    return fact;
+  }));
+}
+
 function renderTask() {
   const product = shift.current;
   const { stage } = product;
@@ -222,6 +305,10 @@ function renderTask() {
   byId('count-form').hidden = stage !== 'count';
   byId('compare').hidden = stage !== 'compare' && stage !== 'restock';
   byId('restock-form').hidden = stage !== 'restock';
+  byId('restock-question').textContent = shift.support === 'stockroom'
+    ? 'How many more does the shelf need?'
+    : 'How many more will you bring?';
+  renderStockroomTask(product);
   nextButton.hidden = stage !== 'done';
   byId('actual').textContent = product.actual;
   byId('target').textContent = product.target;
@@ -234,7 +321,7 @@ function renderTask() {
 function selectProduct(product) {
   shift.current = product;
   if (shift.support === 'guided') shift.shelf = product.shelf;
-  for (const input of [countAnswer, restockAnswer]) {
+  for (const input of [countAnswer, restockAnswer, stockroomAnswer]) {
     input.value = '';
     input.removeAttribute('aria-invalid');
   }
@@ -264,7 +351,7 @@ function completeProduct(message) {
   shift.current.stage = 'done';
   renderTask();
   renderChecklist();
-  if (shift.support === 'guided') renderShelf();
+  if (shift.support === 'guided' || shift.support === 'stockroom') renderShelf();
   announce(message, true);
   nextButton.focus();
 }
@@ -279,17 +366,44 @@ function markFirstTry(element, attempts) {
   return element;
 }
 
+function stockroomResult(product) {
+  const row = make('li');
+  const values = make('dl', '', 'stockroom-result-values');
+  const stats = [
+    ['Counted on shelf', product.actual, 'count'],
+    ['Counted in stockroom', product.stockroom, 'stockroom'],
+    ['Needed before moving', restockAmount(product), 'restock'],
+    ['Moved to shelf', product.moved, 'bring'],
+    ['On shelf now', product.actual + product.moved],
+    ['Still needed', restockAmount(product) - product.moved, 'shortage'],
+  ];
+  for (const [label, amount, attempt] of stats) {
+    const stat = make('div');
+    stat.append(make('dt', label), markFirstTry(make('dd', String(amount)), product.attempts[attempt]));
+    values.append(stat);
+  }
+  row.append(make('h4', product.name), values);
+  return row;
+}
+
 function showSummary() {
   const countsOnly = shift.support === 'guided';
-  const showRestock = shift.support === 'independent';
-  const toRestock = shift.items.filter(product => restockAmount(product) > 0);
+  const stockroomMode = shift.support === 'stockroom';
+  const showRestock = shift.support === 'independent' || stockroomMode;
+  const toRestock = shift.items.filter(product => restockAmount(product) - product.moved > 0);
   byId('summary-message').textContent = `You checked ${shift.items.length} ${shift.items.length === 1 ? 'product' : 'products'}.`;
   byId('restock-summary').hidden = !showRestock;
   byId('no-restock').hidden = toRestock.length > 0;
   byId('restock-list').hidden = toRestock.length === 0;
-  byId('restock-list').replaceChildren(...toRestock.map(product =>
-    markFirstTry(make('li', `Bring ${restockAmount(product)} more · ${product.name}`), product.attempts.restock)
-  ));
+  byId('restock-summary-title').textContent = stockroomMode ? 'Stock still needed' : 'Restocking list';
+  byId('restock-list').replaceChildren(...toRestock.map(product => {
+    const amount = restockAmount(product) - product.moved;
+    if (stockroomMode) return make('li', product.name + ' · ' + amount + ' more needed');
+    return markFirstTry(make('li', 'Bring ' + amount + ' more · ' + product.name), product.attempts.restock);
+  }));
+  byId('summary-table').hidden = stockroomMode;
+  byId('stockroom-results').hidden = !stockroomMode;
+  byId('stockroom-result-list').replaceChildren(...(stockroomMode ? shift.items.map(stockroomResult) : []));
   byId('summary-target').hidden = countsOnly;
   byId('summary-status').hidden = countsOnly;
   const rows = shift.items.map(product => {
@@ -305,6 +419,16 @@ function showSummary() {
   byId('results').replaceChildren(...rows);
   showScreen('summary');
   byId('summary-title').focus();
+}
+
+function showStockroomStage(stage, message) {
+  shift.current.stage = stage;
+  stockroomAnswer.value = '';
+  stockroomAnswer.removeAttribute('aria-invalid');
+  renderTask();
+  renderShelf();
+  announce(message, true);
+  (stage === 'transfer' ? byId('move-stock') : stockroomAnswer).focus();
 }
 
 function openSettings() {
@@ -342,11 +466,15 @@ for (const button of compareButtons) {
       announce('Compare the number on the shelf with the shelf target. Try again.');
       return;
     }
-    if (shift.support === 'independent' && status === 'low') {
+    if (status === 'low' && (shift.support === 'independent' || shift.support === 'stockroom')) {
       product.stage = 'restock';
       renderTask();
       announce('The shelf needs more. Find the difference between the two numbers.', true);
       restockAnswer.focus();
+      return;
+    }
+    if (shift.support === 'stockroom') {
+      showStockroomStage('stockroom', 'The shelf has enough. Count what is in the stockroom.');
       return;
     }
     completeProduct({
@@ -359,8 +487,48 @@ for (const button of compareButtons) {
 byId('restock-form').addEventListener('submit', event => {
   event.preventDefault();
   const amount = restockAmount(shift.current);
-  if (checkNumber(restockAnswer, amount, 'restock', 'Try subtracting the shelf count from the shelf target.')) {
-    completeProduct(`Add ${amount} to the restocking list.`);
+  if (!checkNumber(restockAnswer, amount, 'restock', 'Try subtracting the shelf count from the shelf target.')) return;
+  if (shift.support === 'stockroom') {
+    showStockroomStage('stockroom', 'Now count what is in the stockroom.');
+    return;
+  }
+  completeProduct('Add ' + amount + ' to the restocking list.');
+});
+byId('stockroom-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const product = shift.current;
+  if (product.stage === 'stockroom') {
+    if (!checkNumber(stockroomAnswer, product.stockroom, 'stockroom', 'Count each item in the stockroom once.')) return;
+    if (restockAmount(product) === 0) {
+      completeProduct('Stockroom count recorded. This shelf does not need more.');
+      return;
+    }
+    showStockroomStage('bring', 'Work out how many you can bring from the stockroom.');
+    return;
+  }
+  if (product.stage === 'bring') {
+    const amount = plannedTransfer(product);
+    if (!checkNumber(stockroomAnswer, amount, 'bring', 'Use the smaller of the two amounts.')) return;
+    if (amount === 0) showStockroomStage('shortage', 'The stockroom is empty. Check how many are still needed.');
+    else showStockroomStage('transfer', 'Move the items one at a time.');
+    return;
+  }
+  if (product.stage === 'shortage') {
+    const remaining = restockAmount(product) - product.moved;
+    if (checkNumber(stockroomAnswer, remaining, 'shortage', 'Compare the new shelf count with the shelf target.')) {
+      completeProduct(remaining ? remaining + ' still needed.' : 'The shelf is at its target.');
+    }
+  }
+});
+byId('move-stock').addEventListener('click', () => {
+  const product = shift.current;
+  if (product.stage !== 'transfer') return;
+  product.moved++;
+  if (product.moved === plannedTransfer(product)) {
+    showStockroomStage('shortage', 'Items moved. Check how many are still needed.');
+  } else {
+    renderStockroomTask(product);
+    renderShelf();
   }
 });
 nextButton.addEventListener('click', () => {
@@ -380,5 +548,8 @@ restartDialog.addEventListener('close', () => {
 byId('new-shift').addEventListener('click', startShift);
 byId('change-settings').addEventListener('click', openSettings);
 byId('look-at-shelves').addEventListener('click', () => byId('shelf-heading').focus());
-byId('back-to-count').addEventListener('click', () => countAnswer.focus());
+byId('look-at-stockroom').addEventListener('click', () => byId('shelf-heading').focus());
+byId('back-to-count').addEventListener('click', () => {
+  (shift.current.stage in stockroomPrompts ? stockroomAnswer : countAnswer).focus();
+});
 updateCountOptions();

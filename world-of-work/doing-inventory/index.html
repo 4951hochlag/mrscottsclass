@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#153c34">
   <title>Doing Inventory | Mr. Scott's Class</title>
-  <link rel="stylesheet" href="inventory.css?v=3">
-  <script src="inventory.js?v=3" defer></script>
+  <link rel="stylesheet" href="inventory.css?v=4">
+  <script src="inventory.js?v=4" defer></script>
 </head>
 <body>
   <header class="masthead">
@@ -38,6 +38,7 @@
             <label><input type="radio" name="support" value="guided" checked><span><strong>Count with help</strong><small>Tap products to count them, then record the total.</small></span></label>
             <label><input type="radio" name="support" value="check"><span><strong>Count and check</strong><small>Count on your own and compare with the shelf target.</small></span></label>
             <label><input type="radio" name="support" value="independent"><span><strong>Do a stock check</strong><small>Count, compare, and work out how many to bring.</small></span></label>
+            <label><input type="radio" name="support" value="stockroom"><span><strong>Level 4 · Shelf and Stockroom</strong><small>Check both locations, move stock, and record what is still needed.</small></span></label>
           </div>
         </fieldset>
         <button class="primary" type="submit">Start shift</button>
@@ -79,9 +80,18 @@
               </div>
             </div>
             <form id="restock-form" hidden novalidate>
-              <label for="restock-answer">How many more will you bring?</label>
+              <label id="restock-question" for="restock-answer">How many more will you bring?</label>
               <div class="answer-row">
                 <input id="restock-answer" type="text" inputmode="numeric" autocomplete="off" maxlength="2" aria-describedby="feedback">
+                <button class="primary" type="submit">Check amount</button>
+              </div>
+            </form>
+            <form id="stockroom-form" hidden novalidate>
+              <div id="stockroom-facts" class="stock-numbers" hidden></div>
+              <label id="stockroom-question" for="stockroom-answer"></label>
+              <button id="look-at-stockroom" class="mobile-jump" type="button">Look at stock</button>
+              <div class="answer-row">
+                <input id="stockroom-answer" type="text" inputmode="numeric" autocomplete="off" maxlength="2" aria-describedby="feedback">
                 <button class="primary" type="submit">Check amount</button>
               </div>
             </form>
@@ -96,6 +106,10 @@
           </div>
           <p id="shelf-instructions"></p>
           <p id="tally" class="tally" role="status" hidden></p>
+          <div id="transfer" hidden>
+            <p id="transfer-progress" role="status"></p>
+            <button id="move-stock" class="primary" type="button">Move one to the shelf</button>
+          </div>
           <div id="shelves"></div>
           <button id="back-to-count" class="mobile-jump" type="button">Back to count</button>
         </div>
@@ -116,17 +130,21 @@
       <p id="summary-message"></p>
       <p><span class="first-try-legend" aria-hidden="true">✓</span> Checkmarks show amounts you got right on the first try.</p>
       <div id="restock-summary" class="restock-summary" hidden>
-        <h3>Restocking list</h3>
+        <h3 id="restock-summary-title">Restocking list</h3>
         <ul id="restock-list"></ul>
         <p id="no-restock" hidden>Every shelf spot has enough stock.</p>
       </div>
-      <div class="table-wrap">
+      <div id="summary-table" class="table-wrap">
         <table>
           <caption>Your stock checklist</caption>
           <thead><tr><th scope="col">Product</th><th scope="col">On the shelf</th><th scope="col" id="summary-target">Shelf target</th><th scope="col" id="summary-status">Stock check</th></tr></thead>
           <tbody id="results"></tbody>
         </table>
       </div>
+      <section id="stockroom-results" aria-labelledby="stockroom-results-title" hidden>
+        <h3 id="stockroom-results-title">Your stock checklist</h3>
+        <ul id="stockroom-result-list"></ul>
+      </section>
       <div class="actions summary-actions">
         <button id="new-shift" class="primary" type="button">New shift</button>
         <button id="change-settings" type="button">Change settings</button>
