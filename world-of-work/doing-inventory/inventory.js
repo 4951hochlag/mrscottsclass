@@ -38,9 +38,11 @@ const stockroomPrompts = {
 const nextButton = byId('next-product');
 const compareButtons = [...document.querySelectorAll('[data-status]')];
 const feedback = byId('feedback');
+const shelvesPanel = byId('shelves');
 const screens = ['setup', 'shift', 'summary'];
 const restartDialog = byId('restart-dialog');
 let shift;
+let drag;
 
 function make(tag, text, className) {
   const element = document.createElement(tag);
@@ -195,7 +197,14 @@ function renderShelfSpot(product, quantity, location = product.name) {
     const row = make('div', '', 'shelf-row');
     const firstItem = rowIndex * itemsPerShelfRow;
     const lastItem = Math.min(firstItem + itemsPerShelfRow, quantity);
-    for (let index = firstItem; index < lastItem; index++) row.append(makeUnit(product, index));
+    for (let index = firstItem; index < lastItem; index++) {
+      const unit = makeUnit(product, index);
+      if (stockroom && canMoveStock(product)) {
+        unit.classList.add('movable-stock');
+        unit.querySelector('img').draggable = false;
+      }
+      row.append(unit);
+    }
     if (quantity === 0) {
       row.append(make('p', stockroom ? 'Empty stockroom spot' : 'Empty shelf spot', 'empty-spot'));
     }
@@ -218,8 +227,10 @@ function renderShelf(focusShelfButton = false) {
     instructions.hidden = true;
     back.hidden = !(product.stage in stockroomPrompts);
     back.textContent = 'Back to answer';
-    byId('shelves').replaceChildren(
-      renderShelfSpot(product, product.actual + product.moved, 'On the shelf'),
+    const shelf = renderShelfSpot(product, product.actual + product.moved, 'On the shelf');
+    shelf.classList.toggle('drop-shelf', canMoveStock(product));
+    shelvesPanel.replaceChildren(
+      shelf,
       renderShelfSpot(product, product.stockroom - product.moved, 'In the stockroom')
     );
     updateTally();
@@ -244,7 +255,7 @@ function renderShelf(focusShelfButton = false) {
   const spots = shift.shelves[shift.shelf].map(item =>
     renderShelfSpot(item, item.actual + item.moved)
   );
-  byId('shelves').replaceChildren(...spots);
+  shelvesPanel.replaceChildren(...spots);
   instructions.hidden = product.stage !== 'count';
   back.hidden = instructions.hidden;
   back.textContent = 'Back to count';
@@ -275,18 +286,29 @@ function renderStockroomTask(product) {
   const { stage } = product;
   const answering = stage in stockroomPrompts;
   byId('stockroom-form').hidden = !answering;
-  byId('transfer').hidden = stage !== 'transfer';
-  if (stage === 'transfer') {
-    byId('transfer-progress').textContent = product.moved + ' of ' + plannedTransfer(product) + ' moved';
+  const moving = stage === 'bring' || stage === 'transfer';
+  const canMove = canMoveStock(product);
+  byId('transfer').hidden = !moving || plannedTransfer(product) === 0;
+  byId('transfer-instructions').hidden = !canMove;
+  byId('move-stock').disabled = !canMove;
+  if (moving) {
+    byId('transfer-progress').textContent = stage === 'transfer'
+      ? product.moved + ' of ' + plannedTransfer(product) + ' moved'
+      : 'Moved to shelf: ' + product.moved;
   }
   if (!answering) return;
 
-  byId('stockroom-question').textContent = stockroomPrompts[stage];
+  byId('stockroom-question').textContent = stage === 'bring' && product.moved
+    ? 'How many can you bring to the shelf in total?'
+    : stockroomPrompts[stage];
   const facts = byId('stockroom-facts');
   facts.hidden = stage === 'stockroom';
   if (stage === 'stockroom') return;
   const numbers = stage === 'bring'
-    ? [['Shelf needs', restockAmount(product)], ['In the stockroom', product.stockroom]]
+    ? [
+      [product.moved ? 'Shelf needed' : 'Shelf needs', restockAmount(product)],
+      [product.moved ? 'Started in stockroom' : 'In the stockroom', product.stockroom],
+    ]
     : [['On the shelf now', product.actual + product.moved], ['Shelf target', product.target]];
   facts.replaceChildren(...numbers.map(([label, amount]) => {
     const fact = make('div', label);
@@ -509,8 +531,12 @@ byId('stockroom-form').addEventListener('submit', event => {
   if (product.stage === 'bring') {
     const amount = plannedTransfer(product);
     if (!checkNumber(stockroomAnswer, amount, 'bring', 'Use the smaller of the two amounts.')) return;
-    if (amount === 0) showStockroomStage('shortage', 'The stockroom is empty. Check how many are still needed.');
-    else showStockroomStage('transfer', 'Move the items one at a time.');
+    if (product.moved === amount) {
+      const message = amount ? 'Items moved.' : 'The stockroom is empty.';
+      showStockroomStage('shortage', message + ' Check how many are still needed.');
+    } else {
+      showStockroomStage('transfer', 'Move the items one at a time.');
+    }
     return;
   }
   if (product.stage === 'shortage') {
@@ -520,17 +546,92 @@ byId('stockroom-form').addEventListener('submit', event => {
     }
   }
 });
-byId('move-stock').addEventListener('click', () => {
+function canMoveStock(product) {
+  return (product.stage === 'bring' || product.stage === 'transfer') &&
+    product.moved < plannedTransfer(product);
+}
+
+function moveStock() {
   const product = shift.current;
-  if (product.stage !== 'transfer') return;
+  if (!canMoveStock(product)) return;
   product.moved++;
   if (product.moved === plannedTransfer(product)) {
-    showStockroomStage('shortage', 'Items moved. Check how many are still needed.');
-  } else {
-    renderStockroomTask(product);
-    renderShelf();
+    if (product.stage === 'transfer') {
+      showStockroomStage('shortage', 'Items moved. Check how many are still needed.');
+      return;
+    }
+    announce('Enter the total number you moved to the shelf.', true);
   }
+  renderStockroomTask(product);
+  renderShelf();
+}
+byId('move-stock').addEventListener('click', moveStock);
+
+function shelfAtPointer(x, y) {
+  return document.elementFromPoint(x, y)?.closest('.drop-shelf');
+}
+
+function updateDrag() {
+  const shelf = shelfAtPointer(drag.x, drag.y);
+  drag.target?.classList.remove('over-shelf');
+  shelf?.classList.add('over-shelf');
+  drag.target = shelf;
+}
+
+function scrollDuringDrag() {
+  if (!drag) return;
+  const edge = 60;
+  const viewport = window.visualViewport?.height ?? window.innerHeight;
+  if (drag.y < edge || drag.y > viewport - edge) {
+    const distance = drag.y < edge ? drag.y - edge : drag.y - viewport + edge;
+    window.scrollBy(0, Math.max(-14, Math.min(14, distance / 3)));
+    updateDrag();
+  }
+  drag.frame = requestAnimationFrame(scrollDuringDrag);
+}
+
+function finishDrag(event) {
+  if (!drag || drag.pointerId !== event.pointerId) return;
+  const landed = event.type === 'pointerup' && shift.current === drag.product &&
+    shelfAtPointer(event.clientX, event.clientY);
+  cancelAnimationFrame(drag.frame);
+  drag.target?.classList.remove('over-shelf');
+  drag.unit.classList.remove('moving-stock');
+  drag.preview.remove();
+  drag = null;
+  if (landed) moveStock();
+}
+
+shelvesPanel.addEventListener('pointerdown', event => {
+  if (drag || event.button !== 0) return;
+  const unit = event.target.closest('.movable-stock');
+  if (!unit) return;
+  event.preventDefault();
+  const preview = unit.querySelector('img').cloneNode();
+  preview.className = 'stock-drag-preview';
+  preview.style.width = unit.getBoundingClientRect().width + 'px';
+  document.body.append(preview);
+  unit.classList.add('moving-stock');
+  drag = { unit, preview, pointerId: event.pointerId, product: shift.current, target: null };
+  shelvesPanel.setPointerCapture(event.pointerId);
+  drag.x = event.clientX;
+  drag.y = event.clientY;
+  preview.style.left = drag.x + 'px';
+  preview.style.top = drag.y + 'px';
+  drag.frame = requestAnimationFrame(scrollDuringDrag);
 });
+
+shelvesPanel.addEventListener('pointermove', event => {
+  if (!drag || drag.pointerId !== event.pointerId) return;
+  drag.x = event.clientX;
+  drag.y = event.clientY;
+  drag.preview.style.left = drag.x + 'px';
+  drag.preview.style.top = drag.y + 'px';
+  updateDrag();
+});
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+  shelvesPanel.addEventListener(type, finishDrag);
+}
 nextButton.addEventListener('click', () => {
   const index = shift.items.indexOf(shift.current) + 1;
   const ordered = [...shift.items.slice(index), ...shift.items.slice(0, index)];

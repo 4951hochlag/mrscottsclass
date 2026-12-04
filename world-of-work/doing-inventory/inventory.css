@@ -248,3 +248,18 @@ thead { background: #eff5f0; }
 .stockroom-result-values div { background: #eff5f0; border-radius: 7px; padding: 6px 9px; }
 .stockroom-result-values dt { color: var(--muted); font-size: .94rem; }
 .stockroom-result-values dd { margin: 0; font-size: 1.12rem; font-weight: 700; }
+
+#transfer-instructions { margin-bottom: 6px; }
+.movable-stock { cursor: grab; touch-action: none; user-select: none; }
+.moving-stock { opacity: .4; }
+.drop-shelf { border-color: var(--green); }
+.drop-shelf.over-shelf { outline: 3px dashed var(--green); outline-offset: 2px; }
+.stock-drag-preview {
+  position: fixed;
+  z-index: 10;
+  height: 62px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
