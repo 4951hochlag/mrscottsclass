@@ -22,6 +22,10 @@
     .profile { display: grid; place-items: center; min-height: 48px; color: #12666b; }
     .zigzag { width: 114px; height: 40px; background: currentColor; clip-path: polygon(0 100%, 16.67% 0, 33.33% 88%, 50% 0, 66.67% 88%, 83.33% 0, 100% 100%, 94% 100%, 83.33% 24%, 66.67% 100%, 50% 24%, 33.33% 100%, 16.67% 24%, 6% 100%); }
     .channel { width: 94px; height: 36px; border: 5px solid currentColor; border-top: 0; }
+    .vocabulary { margin: 0; }
+    .vocabulary dt { font-weight: bold; }
+    .vocabulary dt:not(:first-child) { margin-top: 10px; }
+    .vocabulary dd { margin: 0; }
     .word-bank { background: #e8f3f4; padding: 10px 14px; border-radius: 8px; }
     label { display: block; font-weight: bold; }
     input, textarea, button { font: inherit; }
@@ -85,6 +89,25 @@
       <p>The zigzag has peaks and valleys that give it height. The folds act like ribs, so the paper is harder to bend.</p>
       <p>The U-shape gains height from its two raised sides. Those sides act like the sides of a beam, so the paper is harder to bend.</p>
       <p>Both shapes make the same kind of paper <strong>stiffer</strong>. A stiffer bridge bends less under the same load.</p>
+    </section>
+    <section aria-labelledby="vocabulary">
+      <h2 id="vocabulary">Bridge vocabulary</h2>
+      <dl class="vocabulary">
+        <dt>Load</dt>
+        <dd>The weight the bridge carries. In this test, the nickels are the load.</dd>
+        <dt>Supports</dt>
+        <dd>What holds up the ends of the bridge. We use stacks of books.</dd>
+        <dt>Gap</dt>
+        <dd>The space between the two supports.</dd>
+        <dt>Bend</dt>
+        <dd>To curve under weight. The middle of the bridge may bend down.</dd>
+        <dt>Stiff</dt>
+        <dd>Hard to bend.</dd>
+        <dt>Ribs</dt>
+        <dd>Raised parts that help something hold its shape. The zigzag folds act like ribs.</dd>
+        <dt>Sides</dt>
+        <dd>The two edges that fold up on the U-shaped bridge.</dd>
+      </dl>
     </section>
     <section aria-labelledby="practice">
       <h2 id="practice">Fill in the blanks</h2>
