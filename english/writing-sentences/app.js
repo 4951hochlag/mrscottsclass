@@ -34,120 +34,140 @@ const starters = [
     second: 'It was raining.',
     word: 'but',
     model: 'I wanted to play outside, but it was raining.',
+    illustration: {name: 'playing-outside-in-rain', description: 'A teenager with a soccer ball looks out at the rain'},
   },
   {
     first: 'We counted the notebooks.',
     second: 'We counted the pencil cases too.',
     word: 'and',
     model: 'We counted the notebooks, and we counted the pencil cases too.',
+    illustration: {name: 'notebooks-and-pencil-cases', description: 'Notebooks and pencil cases lined up on a desk'},
   },
   {
     first: 'I opened my lunch bag.',
     second: 'My sandwich wasn’t inside.',
     word: 'but',
     model: 'I opened my lunch bag, but my sandwich wasn’t inside.',
+    illustration: {name: 'empty-lunch-bag', description: 'A student looks inside an open lunch bag'},
   },
   {
     first: 'The door was open.',
     second: 'Nobody came in.',
     word: 'but',
     model: 'The door was open, but nobody came in.',
+    illustration: {name: 'open-classroom-door', description: 'An open door leads to an empty school hallway'},
   },
   {
     first: 'The class made bookmarks.',
     second: 'The class also made greeting cards.',
     word: 'and',
     model: 'The class made bookmarks, and the class also made greeting cards.',
+    illustration: {name: 'bookmarks-and-greeting-cards', description: 'Students make paper bookmarks and greeting cards'},
   },
   {
     first: 'I fed the dog.',
     second: 'I filled its water bowl too.',
     word: 'and',
     model: 'I fed the dog, and I filled its water bowl too.',
+    illustration: {name: 'dog-food-and-water', description: 'A dog waits beside its food and water bowls'},
   },
   {
     first: 'The shelf was empty.',
     second: 'The stockroom had more boxes.',
     word: 'but',
     model: 'The shelf was empty, but the stockroom had more boxes.',
+    illustration: {name: 'empty-shelf-stockroom', description: 'An empty shelf beside a stockroom full of boxes'},
   },
   {
     first: 'We set out the plates.',
     second: 'We put napkins on the table too.',
     word: 'and',
     model: 'We set out the plates, and we put napkins on the table too.',
+    illustration: {name: 'plates-and-napkins', description: 'Hands place napkins next to plates on a table'},
   },
   {
     first: 'I tried to zip my coat.',
     second: 'The zipper was stuck.',
     word: 'but',
     model: 'I tried to zip my coat, but the zipper was stuck.',
+    illustration: {name: 'stuck-coat-zipper', description: 'Hands tug at the zipper of a coat'},
   },
   {
     first: 'The band played a song.',
     second: 'The crowd clapped along.',
     word: 'and',
     model: 'The band played a song, and the crowd clapped along.',
+    illustration: {name: 'band-and-applause', description: 'People clap as a band plays on stage'},
   },
   {
     first: 'The bus stopped at the school.',
     second: 'The students got off.',
     word: 'and',
     model: 'The bus stopped at the school, and the students got off.',
+    illustration: {name: 'students-leaving-school-bus', description: 'Students step off a yellow school bus'},
   },
   {
     first: 'I wanted to buy the blue hat.',
     second: 'The store had only red hats.',
     word: 'but',
     model: 'I wanted to buy the blue hat, but the store had only red hats.',
+    illustration: {name: 'red-hats-in-store', description: 'A shopper looks at a display of red hats'},
   },
   {
     first: 'I pressed the light switch.',
     second: 'The lights stayed off.',
     word: 'but',
     model: 'I pressed the light switch, but the lights stayed off.',
+    illustration: {name: 'light-switch', description: 'A hand touches the light switch beside an unlit lamp'},
   },
   {
     first: 'We washed the apples.',
     second: 'We sliced them for snack.',
     word: 'and',
     model: 'We washed the apples, and we sliced them for snack.',
+    illustration: {name: 'sliced-apples', description: 'Apple slices and whole apples on a cutting board'},
   },
   {
     first: 'The puzzle looked easy.',
     second: 'It took us an hour to finish.',
     word: 'but',
     model: 'The puzzle looked easy, but it took us an hour to finish.',
+    illustration: {name: 'jigsaw-puzzle', description: 'A student works on a partly finished jigsaw puzzle'},
   },
   {
     first: 'The cashier scanned the items.',
     second: 'The customer paid for them.',
     word: 'and',
     model: 'The cashier scanned the items, and the customer paid for them.',
+    illustration: {name: 'cashier-and-customer', description: 'A cashier scans items while a customer pays'},
   },
   {
     first: 'The runner tied her shoes.',
     second: 'She stretched her legs too.',
     word: 'and',
     model: 'The runner tied her shoes, and she stretched her legs too.',
+    illustration: {name: 'runner-stretching', description: 'A runner wearing running shoes stretches on a track'},
   },
   {
     first: 'I knocked on the door.',
     second: 'No one answered.',
     word: 'but',
     model: 'I knocked on the door, but no one answered.',
+    illustration: {name: 'knocking-on-door', description: 'A hand knocks on a closed door'},
   },
   {
     first: 'The bird picked up a twig.',
     second: 'It carried the twig to its nest.',
     word: 'and',
     model: 'The bird picked up a twig, and it carried the twig to its nest.',
+    illustration: {name: 'bird-with-twig', description: 'A bird holds a twig beside its nest'},
   },
   {
     first: 'I put my phone on the charger.',
     second: 'The battery stayed at five percent.',
     word: 'but',
     model: 'I put my phone on the charger, but the battery stayed at five percent.',
+    illustration: {name: 'phone-on-charger', description: 'A phone on a charging cable shows a low battery'},
   },
 ];
 
@@ -211,8 +231,16 @@ function renderPair() {
   get('sentence-one').textContent = pair.first;
   get('sentence-two').textContent = pair.second;
   const picture = get('picture');
-  picture.hidden = !pair.picture;
-  if (pair.picture) {
+  // Older student links include the sentence text but carry no illustration metadata.
+  const illustration = starters.find((starter) =>
+    starter.first === pair.first && starter.second === pair.second && starter.word === pair.word
+  )?.illustration;
+  picture.hidden = !pair.picture && !illustration;
+  picture.classList.toggle('illustration', Boolean(illustration));
+  if (illustration) {
+    picture.src = `images/${illustration.name}.webp`;
+    picture.alt = illustration.description;
+  } else if (pair.picture) {
     picture.src = `../picture-sentences/images/activity_7_image_0${pair.picture}.jpg`;
     picture.alt = pictures[pair.picture];
   }
@@ -460,7 +488,10 @@ async function shareAssignment() {
     return;
   }
   const url = new URL(location.pathname, location.origin);
-  url.hash = new URLSearchParams({pairs: JSON.stringify(pairs)}).toString();
+  const assignmentPairs = pairs.map(({first, second, word, model, picture}) =>
+    ({first, second, word, model, picture})
+  );
+  url.hash = new URLSearchParams({pairs: JSON.stringify(assignmentPairs)}).toString();
   if (url.href.length > 8000) {
     status.textContent = 'This link is too long to share easily. Select fewer pairs and try again.';
     return;
