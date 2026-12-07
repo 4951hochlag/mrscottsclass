@@ -153,3 +153,41 @@ next.addEventListener('click', () => {
 
 byId('restart').addEventListener('click', () => startRound(true));
 startRound(false);
+
+const lesson = byId('tax-lesson-form');
+const blanks = [...lesson.querySelectorAll('input[data-answer]')];
+const lessonFeedback = byId('tax-lesson-feedback');
+
+function checkBlank(blank) {
+  const value = blank.value.trim().replace(',', '.');
+  const format = blank.dataset.format;
+  const number = format === 'percent' ? value.replace(/\s*%$/, '') : value;
+  const correct = format === 'digits'
+    ? number === blank.dataset.answer
+    : /^(?:\d+(?:\.\d+)?|\.\d+)$/.test(number) && Number(number) === Number(blank.dataset.answer);
+  const message = byId(`${blank.id}-feedback`);
+
+  blank.setAttribute('aria-invalid', String(!correct));
+  message.textContent = correct ? 'Correct' : value ? 'Try again' : 'Fill this in';
+  return correct;
+}
+
+lesson.addEventListener('submit', event => {
+  event.preventDefault();
+  const correctCount = blanks.filter(checkBlank).length;
+  if (correctCount === blanks.length) {
+    lessonFeedback.textContent = `All ${blanks.length} blanks are correct!`;
+    return;
+  }
+
+  lessonFeedback.textContent = `${correctCount} of ${blanks.length} correct. Try the marked blanks again.`;
+  lesson.querySelector('[aria-invalid="true"]').focus();
+});
+
+lesson.addEventListener('input', event => {
+  const blank = event.target;
+  if (!blank.hasAttribute('data-answer')) return;
+  blank.removeAttribute('aria-invalid');
+  byId(`${blank.id}-feedback`).textContent = '';
+  lessonFeedback.textContent = '';
+});

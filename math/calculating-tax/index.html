@@ -4,19 +4,57 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Calculating Tax | Mr. Scott's Class</title>
-  <link rel="stylesheet" href="style.css?v=tax-graphics">
-  <script src="activity.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=tax-lesson">
+  <script src="activity.js?v=tax-lesson" defer></script>
 </head>
 <body>
   <header class="page-header">
     <div class="header-inner">
       <a href="../">Back to Math</a>
       <h1>Calculating Tax</h1>
-      <p>Use <strong>15%</strong> as the rounded total of GST and QST.</p>
     </div>
   </header>
 
   <main>
+    <section class="tax-lesson" aria-labelledby="tax-lesson-title">
+      <h2 id="tax-lesson-title">How we calculate sales tax</h2>
+      <p>In Québec, we pay two kinds of sales tax when we purchase most products: the goods and services tax (<strong>GST</strong>) and the Québec sales tax (<strong>QST</strong>). In French, GST is TPS (<em>Taxe sur les produits et services</em>). QST is TVQ (<em>Taxe de vente du Québec</em>).</p>
+
+      <form id="tax-lesson-form" novalidate>
+        <p>Fill in the blanks and check your answers.</p>
+        <div class="lesson-steps">
+          <div>GST or TPS is <span class="lesson-blank"><input id="lesson-gst" type="text" inputmode="decimal" autocomplete="off" maxlength="12" aria-label="GST rate" aria-describedby="lesson-gst-feedback" data-answer="5" data-format="percent">%<span class="blank-feedback" id="lesson-gst-feedback"></span></span> of the retail price.</div>
+          <div>QST or TVQ is <span class="lesson-blank"><input id="lesson-qst" type="text" inputmode="decimal" autocomplete="off" maxlength="12" aria-label="QST rate" aria-describedby="lesson-qst-feedback" data-answer="9.975" data-format="percent">%<span class="blank-feedback" id="lesson-qst-feedback"></span></span> of the retail price.</div>
+          <div>
+            We need to add the GST and QST together:
+            <div class="lesson-equation">
+              <span class="lesson-blank"><input id="lesson-add-gst" type="text" inputmode="decimal" autocomplete="off" maxlength="12" aria-label="GST rate in the addition" aria-describedby="lesson-add-gst-feedback" data-answer="5" data-format="percent">%<span class="blank-feedback" id="lesson-add-gst-feedback"></span></span>
+              <span>+ <span class="lesson-blank"><input id="lesson-add-qst" type="text" inputmode="decimal" autocomplete="off" maxlength="12" aria-label="QST rate in the addition" aria-describedby="lesson-add-qst-feedback" data-answer="9.975" data-format="percent">%<span class="blank-feedback" id="lesson-add-qst-feedback"></span></span></span>
+              <span>= <span class="lesson-blank"><input id="lesson-total" type="text" inputmode="decimal" autocomplete="off" maxlength="12" aria-label="Combined tax rate before rounding" aria-describedby="lesson-total-feedback" data-answer="14.975" data-format="percent">%<span class="blank-feedback" id="lesson-total-feedback"></span></span></span>
+            </div>
+          </div>
+          <div>We can round our answer to <span class="lesson-blank"><input id="lesson-rounded" type="text" inputmode="decimal" autocomplete="off" maxlength="12" aria-label="Rounded total tax rate" aria-describedby="lesson-rounded-feedback" data-answer="15" data-format="percent">%<span class="blank-feedback" id="lesson-rounded-feedback"></span></span>.</div>
+          <div class="lesson-equation">
+            <span class="lesson-blank"><input id="lesson-convert" type="text" inputmode="decimal" autocomplete="off" maxlength="12" aria-label="Rounded tax rate as a percentage" aria-describedby="lesson-convert-feedback" data-answer="15" data-format="percent">%<span class="blank-feedback" id="lesson-convert-feedback"></span></span>
+            <span>= <span class="lesson-blank">0.<input id="lesson-digits" type="text" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="Digits after the decimal point in the rounded tax rate" aria-describedby="lesson-digits-feedback" data-answer="15" data-format="digits"><span class="blank-feedback" id="lesson-digits-feedback"></span></span></span>
+          </div>
+          <div>The full price of a product can be represented by <span class="lesson-blank"><input id="lesson-whole-percent" type="text" inputmode="decimal" autocomplete="off" maxlength="12" aria-label="Retail price as a percentage" aria-describedby="lesson-whole-percent-feedback" data-answer="100" data-format="percent">%<span class="blank-feedback" id="lesson-whole-percent-feedback"></span></span> or <span class="lesson-blank"><input id="lesson-whole-decimal" type="text" inputmode="decimal" autocomplete="off" maxlength="12" aria-label="Retail price as a decimal" aria-describedby="lesson-whole-decimal-feedback" data-answer="1" data-format="decimal"><span class="blank-feedback" id="lesson-whole-decimal-feedback"></span></span>.</div>
+          <div>
+            Now we can add to get our “magic number”:
+            <div class="lesson-equation">
+              <span class="lesson-blank"><input id="lesson-add-price" type="text" inputmode="decimal" autocomplete="off" maxlength="12" aria-label="Retail price as a decimal in the magic number equation" aria-describedby="lesson-add-price-feedback" data-answer="1" data-format="decimal"><span class="blank-feedback" id="lesson-add-price-feedback"></span></span>
+              <span>+ <span class="lesson-blank"><input id="lesson-add-tax" type="text" inputmode="decimal" autocomplete="off" maxlength="12" aria-label="Rounded tax rate as a decimal" aria-describedby="lesson-add-tax-feedback" data-answer="0.15" data-format="decimal"><span class="blank-feedback" id="lesson-add-tax-feedback"></span></span></span>
+              <span>= <span class="lesson-blank"><input id="lesson-multiplier" type="text" inputmode="decimal" autocomplete="off" maxlength="12" aria-label="Magic number" aria-describedby="lesson-multiplier-feedback" data-answer="1.15" data-format="decimal"><span class="blank-feedback" id="lesson-multiplier-feedback"></span></span></span>
+            </div>
+          </div>
+        </div>
+        <button type="submit">Check the blanks</button>
+        <p id="tax-lesson-feedback" class="lesson-feedback" role="status"></p>
+      </form>
+
+      <p>Thus, <strong>to calculate the after-tax price on an item</strong>, you <strong>multiply</strong> the retail price <strong>by 1.15</strong>.</p>
+    </section>
+
     <details class="tax-guide">
       <summary>Where does sales tax go?</summary>
       <div class="tax-graphics">

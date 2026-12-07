@@ -163,3 +163,65 @@ ol li + li { margin-top: 4px; }
   height: auto;
   border-radius: 10px;
 }
+
+.tax-lesson {
+  margin: 0 0 16px;
+  padding: clamp(16px, 4vw, 28px);
+  border: 1px solid #d9e4f1;
+  border-radius: 20px;
+  background: #fff;
+}
+
+.tax-lesson p { margin: 0 0 12px; }
+.tax-lesson > p:last-child { margin: 12px 0 0; }
+
+.lesson-steps {
+  display: grid;
+  gap: 1px;
+  margin-bottom: 16px;
+  border: 1px solid #d9e4f1;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #d9e4f1;
+}
+
+.lesson-steps > div {
+  padding: 10px 12px;
+  background: #f6f8fc;
+}
+
+.lesson-equation > span { white-space: nowrap; }
+
+.lesson-blank {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  gap: 3px;
+  padding-bottom: 18px;
+  vertical-align: middle;
+}
+
+.lesson-blank input {
+  width: 4.35rem;
+  min-height: 42px;
+  padding: 3px;
+  text-align: center;
+  font-size: 1rem;
+}
+
+.lesson-blank input[aria-invalid="false"] { border-color: #14613a; }
+.lesson-blank input[aria-invalid="true"] { border-color: #8b390a; }
+
+.blank-feedback {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  font-size: 0.75rem;
+  font-weight: bold;
+  color: #14613a;
+}
+
+.lesson-blank input[aria-invalid="true"] ~ .blank-feedback { color: #8b390a; }
+
+.tax-lesson .lesson-feedback { margin: 6px 0 0; font-weight: bold; }
+.tax-lesson .lesson-feedback:empty { margin: 0; }
