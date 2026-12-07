@@ -12,11 +12,21 @@
     <div class="header-inner">
       <a href="../">Back to Math</a>
       <h1>Calculating Tax</h1>
-      <p>Use <strong>15%</strong> as the rounded Québec sales tax rate.</p>
+      <p>Use <strong>15%</strong> as the rounded total of GST and QST.</p>
     </div>
   </header>
 
   <main>
+    <details class="tax-guide">
+      <summary>Where does sales tax go?</summary>
+      <div class="tax-graphics">
+        <img src="images/gst-public-services.webp" width="1536" height="1024" loading="lazy"
+             alt="You pay 5% GST at the store. The store sends the tax it collects to the government. The Government of Canada uses tax money to help pay for services like national parks, the Coast Guard and border services.">
+        <img src="images/qst-public-services.webp" width="1536" height="1024" loading="lazy"
+             alt="You pay 9.975% QST at the store. The store sends the tax it collects to the government. The Government of Québec uses tax money to help pay for services like public schools, hospitals and provincial highways.">
+      </div>
+    </details>
+
     <div class="progress">
       <span id="progress"></span>
       <span id="score"></span>

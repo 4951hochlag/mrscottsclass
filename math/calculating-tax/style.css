@@ -142,3 +142,23 @@ ol li + li { margin-top: 4px; }
   }
   .product img { height: 145px; }
 }
+
+.tax-guide {
+  margin: 0 0 16px;
+  border: 1px solid #d9e4f1;
+}
+
+.tax-guide > summary { padding-block: 4px; }
+
+.tax-graphics {
+  display: grid;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.tax-graphics img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
