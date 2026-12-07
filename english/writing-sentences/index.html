@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Writing Sentences with Coordinating Conjunctions (and, but) | Mr. Scott’s Class</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main>
+    <a class="back" href="../">← Back to English</a>
+    <header>
+      <h1>Writing Sentences with Coordinating Conjunctions <span>(and, but)</span></h1>
+    </header>
+    <nav class="modes" aria-label="App mode">
+      <button id="student-mode" type="button" aria-pressed="true" aria-controls="student">Student</button>
+      <button id="teacher-mode" type="button" aria-pressed="false" aria-controls="teacher">Teacher</button>
+    </nav>
+
+    <section id="student" class="panel" aria-label="Student practice">
+      <div class="word-guide">
+        <p><strong>and</strong> adds an idea.</p>
+        <p><strong>but</strong> shows a difference.</p>
+      </div>
+      <details id="guide">
+        <summary>See an example</summary>
+        <p>It is sitting on a tree branch. It is singing a special song.</p>
+        <p>It is sitting on a tree branch<strong>, and</strong> it is singing a special song.</p>
+        <p>When you join two complete ideas with <strong>and</strong> or <strong>but</strong>, use a comma before the joining word.</p>
+      </details>
+      <p id="assignment-status" class="status" role="status"></p>
+      <div id="practice">
+        <div class="progress">
+          <p id="progress-text"></p>
+          <progress id="progress-bar" aria-label="Finished sentence pairs"></progress>
+        </div>
+        <h2 id="practice-heading" tabindex="-1">Join the two ideas</h2>
+        <div class="sentence-pair">
+          <img id="picture" alt="" hidden>
+          <div>
+            <p id="sentence-one"></p>
+            <p id="sentence-two"></p>
+          </div>
+        </div>
+        <fieldset id="word-picker">
+          <legend>Which word fits?</legend>
+          <div class="actions">
+            <button type="button" data-word="and">and</button>
+            <button type="button" data-word="but">but</button>
+          </div>
+        </fieldset>
+        <p id="word-feedback" class="status" role="status"></p>
+        <form id="write-form" hidden>
+          <label for="student-sentence">Write one sentence using <strong id="chosen-word"></strong>.</label>
+          <p class="hint" id="writing-hint">Start with a capital letter. Put a comma before the joining word. End with a period.</p>
+          <textarea id="student-sentence" rows="3" maxlength="500" required aria-describedby="writing-hint"></textarea>
+          <div class="actions"><button class="primary" type="submit">Check my sentence</button></div>
+        </form>
+        <div id="compare" class="note" hidden>
+          <p><strong>Your sentence</strong></p>
+          <p id="student-answer"></p>
+          <div id="model-answer" hidden>
+            <p><strong>Sample sentence</strong></p>
+            <p id="model-text"></p>
+          </div>
+          <p>Check your capital letter, comma and period. Did you keep both ideas?</p>
+          <div class="actions">
+            <button type="button" id="revise">Edit my sentence</button>
+            <button type="button" class="primary" id="next">Next pair</button>
+          </div>
+        </div>
+      </div>
+      <div id="finished" hidden>
+        <h2 tabindex="-1" id="finished-heading">Practice complete</h2>
+        <p>Read the sentences you wrote.</p>
+        <ol id="finished-answers"></ol>
+        <button type="button" id="restart" class="primary">Practise again</button>
+      </div>
+    </section>
+
+    <section id="teacher" class="panel" aria-labelledby="teacher-heading" hidden>
+      <h2 id="teacher-heading">Teacher mode</h2>
+      <form id="teacher-login">
+        <label for="password">Classroom teacher password</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+        <div class="actions"><button id="sign-in" type="submit" class="primary">Sign in</button></div>
+      </form>
+      <p id="teacher-status" class="status" role="status"></p>
+      <div id="teacher-tools" hidden>
+        <form id="pair-form">
+          <h3 id="form-heading">Add a sentence pair</h3>
+          <p>Enter two complete sentences that students can join with <strong>and</strong> or <strong>but</strong>.</p>
+          <label for="first">First sentence</label>
+          <textarea id="first" rows="2" maxlength="180" required></textarea>
+          <label for="second">Second sentence</label>
+          <textarea id="second" rows="2" maxlength="180" required></textarea>
+          <label for="connector">Joining word</label>
+          <select id="connector" required>
+            <option value="">Choose and or but</option>
+            <option value="and">and — add an idea</option>
+            <option value="but">but — show a difference</option>
+          </select>
+          <label for="model">Sample combined sentence <span class="hint">(optional)</span></label>
+          <textarea id="model" rows="2" maxlength="380"></textarea>
+          <div class="actions">
+            <button id="save-pair" type="submit" class="primary">Add pair</button>
+            <button id="cancel-edit" type="button" hidden>Cancel edit</button>
+          </div>
+        </form>
+        <section class="bank" aria-labelledby="bank-heading">
+          <h3 id="bank-heading">Sentence bank</h3>
+          <p>New pairs are saved in this browser. Select the pairs you want to assign, then copy the student link. Students can open that link on any device.</p>
+          <ul id="pair-list"></ul>
+          <div class="actions">
+            <button id="share" class="primary" type="button">Copy student link</button>
+            <button id="sign-out" type="button">Sign out</button>
+          </div>
+          <div id="share-fallback" hidden>
+            <label for="share-url">Student link</label>
+            <input id="share-url" type="url" readonly>
+          </div>
+          <p id="share-status" class="status" role="status"></p>
+        </section>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
