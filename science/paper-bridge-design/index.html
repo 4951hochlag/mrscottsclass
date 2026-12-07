@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Paper Bridge Design Challenge — Mr. Scott's Class</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f6f8fc; color: #172033; font: 1.125rem/1.55 Arial, sans-serif; }
+    header { background: #e8f3f4; border-bottom: 1px solid #c9dcde; }
+    .wrap { max-width: 820px; margin: auto; padding: 24px 16px; }
+    h1 { margin: 10px 0 4px; font-size: clamp(1.9rem, 5vw, 3rem); line-height: 1.12; }
+    h2 { margin: 0 0 12px; font-size: 1.5rem; line-height: 1.25; }
+    h3, p { margin: 10px 0; }
+    a { color: #245ab1; }
+    section { background: #fff; border: 1px solid #dbe4ee; border-radius: 16px; padding: clamp(14px, 4vw, 26px); margin-bottom: 18px; }
+    ol { padding-left: 1.5em; }
+    li + li { margin-top: 10px; }
+    .shapes, .results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+    figure { margin: 0; background: #eef6f7; border-radius: 12px; padding: 12px; }
+    figcaption { margin-top: 8px; }
+    .profile { display: grid; place-items: center; min-height: 48px; color: #12666b; }
+    .zigzag { width: 114px; height: 40px; background: currentColor; clip-path: polygon(0 100%, 16.67% 0, 33.33% 88%, 50% 0, 66.67% 88%, 83.33% 0, 100% 100%, 94% 100%, 83.33% 24%, 66.67% 100%, 50% 24%, 33.33% 100%, 16.67% 24%, 6% 100%); }
+    .channel { width: 94px; height: 36px; border: 5px solid currentColor; border-top: 0; }
+    .word-bank { background: #e8f3f4; padding: 10px 14px; border-radius: 8px; }
+    label { display: block; font-weight: bold; }
+    input, textarea, button { font: inherit; }
+    input, textarea { width: 100%; border: 2px solid #77859a; border-radius: 8px; padding: 8px 10px; margin-top: 4px; color: inherit; background: white; }
+    textarea { min-height: 76px; resize: vertical; }
+    :focus-visible { outline: 3px solid #245ab1; outline-offset: 3px; }
+    .answer + .answer { margin-top: 12px; }
+    .feedback { display: block; font-weight: bold; }
+    [data-state="correct"] { color: #166035; }
+    [data-state="retry"] { color: #8b3b12; }
+    input[data-state="correct"] { border-color: #166035; color: inherit; }
+    input[data-state="retry"] { border-color: #8b3b12; color: inherit; }
+    button { border: 0; border-radius: 8px; padding: 10px 16px; background: #12666b; color: #fff; font-weight: bold; cursor: pointer; }
+    button:hover { background: #0c4d51; }
+    #summary { font-weight: bold; }
+    footer { font-size: 1rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a href="../">← Science</a>
+      <h1>Paper Bridge Design Challenge</h1>
+      <p>Build two bridges and find out which shape holds more weight.</p>
+    </div>
+  </header>
+  <main class="wrap">
+    <section aria-labelledby="procedure">
+      <h2 id="procedure">Build and test your bridges</h2>
+      <p><strong>You need</strong> two matching sheets of paper, two stacks of books the same height, a ruler, a small stiff square of card, and identical coins or washers.</p>
+      <ol>
+        <li><strong>Set up the supports.</strong> Leave a 15 cm gap between the book stacks. Keep them in the same places for both tests.</li>
+        <li><strong>Make the two shapes.</strong> All folds should run along the length of the paper, from one support to the other.</li>
+      </ol>
+      <div class="shapes">
+        <figure>
+          <div class="profile" aria-hidden="true"><span class="zigzag"></span></div>
+          <figcaption><strong>Zigzag fold.</strong> Fold the first sheet back and forth like a fan. Open it slightly so you can see the peaks and valleys from the end.</figcaption>
+        </figure>
+        <figure>
+          <div class="profile" aria-hidden="true"><span class="channel"></span></div>
+          <figcaption><strong>U-shape.</strong> Fold both long edges of the second sheet up by about 2 cm. Leave the middle flat.</figcaption>
+        </figure>
+      </div>
+      <ol start="3">
+        <li><strong>Test the zigzag.</strong> Rest one end on each stack. Place the card flat at the centre of the gap. Add one coin at a time to the card.</li>
+        <li><strong>Record the last number held.</strong> When the bridge can no longer hold the coins, write down how many it held just before that. If you run out of coins, write “at least” and the number you used.</li>
+        <li><strong>Test the U-shape.</strong> Repeat with the same gap, the same card and kind of coins, and the coins in the same spot.</li>
+      </ol>
+    </section>
+    <section aria-labelledby="results">
+      <h2 id="results">Record your results</h2>
+      <div class="results">
+        <div><label for="zigzag-held">Coins held by the zigzag</label><input id="zigzag-held" type="text" autocomplete="off"></div>
+        <div><label for="u-held">Coins held by the U-shape</label><input id="u-held" type="text" autocomplete="off"></div>
+      </div>
+    </section>
+    <section aria-labelledby="science">
+      <h2 id="science">Why do the folds help?</h2>
+      <p>The <strong>load</strong> is the weight the bridge carries. The coins push down and make the paper bend. A flat sheet bends easily.</p>
+      <p>The zigzag has peaks and valleys that give it height. The folds act like ribs, so the paper is harder to bend.</p>
+      <p>The U-shape gains height from its two raised sides. Those sides act like the sides of a beam, so the paper is harder to bend.</p>
+      <p>Both shapes make the same kind of paper <strong>stiffer</strong>. A stiffer bridge bends less under the same load.</p>
+    </section>
+    <section aria-labelledby="practice">
+      <h2 id="practice">Fill in the blanks</h2>
+      <p class="word-bank" id="word-bank"><strong>Word bank</strong> · bend · gap · load · ribs · sides</p>
+      <form id="practice-form" aria-describedby="word-bank">
+        <p class="answer"><label for="load">1. The weight a bridge carries is its ____.</label><input id="load" type="text" data-answer="load" aria-describedby="load-feedback" autocomplete="off"><span class="feedback" id="load-feedback"></span></p>
+        <p class="answer"><label for="bend">2. A flat sheet of paper is easy to ____.</label><input id="bend" type="text" data-answer="bend" aria-describedby="bend-feedback" autocomplete="off"><span class="feedback" id="bend-feedback"></span></p>
+        <p class="answer"><label for="ribs">3. The folds in the zigzag act like ____.</label><input id="ribs" type="text" data-answer="ribs" aria-describedby="ribs-feedback" autocomplete="off"><span class="feedback" id="ribs-feedback"></span></p>
+        <p class="answer"><label for="sides">4. The U-shape has two raised ____.</label><input id="sides" type="text" data-answer="sides" aria-describedby="sides-feedback" autocomplete="off"><span class="feedback" id="sides-feedback"></span></p>
+        <p class="answer"><label for="gap">5. Keep the ____ between the supports the same for both tests.</label><input id="gap" type="text" data-answer="gap" aria-describedby="gap-feedback" autocomplete="off"><span class="feedback" id="gap-feedback"></span></p>
+        <button type="submit">Check answers</button>
+        <p id="summary" role="status"></p>
+      </form>
+    </section>
+    <section aria-labelledby="think">
+      <h2 id="think">Think about your test</h2>
+      <p><label for="compare">1. Which bridge held more coins, or did they tie? Use both numbers in your answer.</label><textarea id="compare"></textarea></p>
+      <p><label for="observe">2. What did you notice as the load got heavier? Where did either bridge start to bend?</label><textarea id="observe"></textarea></p>
+      <p><label for="fair">3. Name one thing you kept the same. How did it make the test fair?</label><textarea id="fair"></textarea></p>
+      <p><label for="improve">4. What would you change if you tested one of the bridges again?</label><textarea id="improve"></textarea></p>
+    </section>
+    <footer>Related lesson from <a href="https://www.sciencebuddies.org/teacher-resources/lesson-plans/paper-bridge-design">Science Buddies</a>.</footer>
+  </main>
+  <script>
+    const form = document.querySelector('#practice-form');
+    const fields = [...form.querySelectorAll('[data-answer]')];
+    const summary = document.querySelector('#summary');
+
+    for (const input of fields) {
+      const feedback = document.getElementById(input.getAttribute('aria-describedby'));
+      input.addEventListener('input', () => {
+        delete input.dataset.state;
+        delete feedback.dataset.state;
+        input.removeAttribute('aria-invalid');
+        feedback.textContent = '';
+        summary.textContent = '';
+      });
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      let correctCount = 0;
+      for (const input of fields) {
+        const answer = input.value.trim().toLowerCase();
+        const correct = answer === input.dataset.answer;
+        const feedback = document.getElementById(input.getAttribute('aria-describedby'));
+        const state = correct ? 'correct' : 'retry';
+        input.dataset.state = state;
+        feedback.dataset.state = state;
+        input.setAttribute('aria-invalid', String(!correct));
+        feedback.textContent = correct ? 'Correct!' : answer ? 'Try another word from the word bank.' : 'Enter a word from the word bank.';
+        correctCount += Number(correct);
+      }
+      summary.textContent = correctCount + ' of ' + fields.length + ' correct.' +
+        (correctCount === fields.length ? ' You got them all!' : ' You can try again.');
+    });
+  </script>
+</body>
+</html>
