@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rounding Money | Mr. Scott's Class</title>
-  <link rel="stylesheet" href="style.css?v=carry-number-lines">
+  <link rel="stylesheet" href="style.css?v=horizontal-cent-line">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
   <script src="../../shared/send-to-teacher.js?v=20261015subject" defer></script>
-  <script src="activity.js?v=carry-number-lines" defer></script>
+  <script src="activity.js?v=horizontal-cent-line" defer></script>
 </head>
 <body>
   <header class="page-header">
@@ -22,33 +22,29 @@
     <section class="panel guide" aria-labelledby="guide-title">
       <h2 id="guide-title">How to round</h2>
       <p>Find the <strong>hundredths digit</strong> (second after the decimal). Look one place to the right at the <strong>thousandths digit</strong> (third after the decimal).</p>
-      <div class="digit-line guide-line" role="group" aria-label="Thousandths digits on a vertical number line">
-        <div class="digit-band round-up">
-          <div class="digit-ticks guide-ticks" aria-hidden="true">
-            <span>9</span>
-            <span>8</span>
-            <span><mark>7</mark></span>
-            <span>6</span>
-            <span>5</span>
-          </div>
-          <div>
-            <h3>5–9 · Round up</h3>
-            <p>Add 1 to the hundredths digit.</p>
-            <p class="example">$4.32<mark>7</mark> becomes <strong>$4.33</strong></p>
-          </div>
+      <div class="number-line guide-line" role="img" aria-label="Thousandths digits from 1 through 9. Round down for 1 through 4. Round up for 5 through 9.">
+        <div class="number-ticks" aria-hidden="true">
+          <span class="number-tick">1</span>
+          <span class="number-tick">2</span>
+          <span class="number-tick"><mark>3</mark></span>
+          <span class="number-tick">4</span>
+          <span class="number-tick">5</span>
+          <span class="number-tick">6</span>
+          <span class="number-tick"><mark>7</mark></span>
+          <span class="number-tick">8</span>
+          <span class="number-tick">9</span>
         </div>
-        <div class="digit-band round-down">
-          <div class="digit-ticks guide-ticks" aria-hidden="true">
-            <span>4</span>
-            <span><mark>3</mark></span>
-            <span>2</span>
-            <span>1</span>
-          </div>
-          <div>
-            <h3>1–4 · Round down</h3>
-            <p>Keep the hundredths digit.</p>
-            <p class="example">$4.32<mark>3</mark> becomes <strong>$4.32</strong></p>
-          </div>
+      </div>
+      <div class="rules">
+        <div>
+          <h3>1–4 · Round down</h3>
+          <p>Keep the hundredths digit.</p>
+          <p class="example">$4.32<mark>3</mark> becomes <strong>$4.32</strong></p>
+        </div>
+        <div class="round-up">
+          <h3>5–9 · Round up</h3>
+          <p>Add 1 to the hundredths digit.</p>
+          <p class="example">$4.32<mark>7</mark> becomes <strong>$4.33</strong></p>
         </div>
       </div>
       <p>Drop the third digit. Write your answer with <strong>two digits after the decimal</strong>.</p>
@@ -129,18 +125,20 @@
           </form>
           <details id="digit-help" class="digit-help">
             <summary>Use the number line</summary>
-            <p>Find the third digit after the decimal. Tap that digit on the line.</p>
-            <p id="digit-feedback" role="status"></p>
-            <div id="digit-line" class="digit-line" role="group" aria-label="Thousandths digits on a vertical number line">
-              <div class="digit-band round-up" role="group" aria-labelledby="round-up-label">
-                <div id="up-digits" class="digit-ticks"></div>
-                <h4 id="round-up-label">5–9 <span>Round up</span></h4>
+            <p>Find the third digit after the decimal. Tap that digit to place a marker.</p>
+            <div class="number-line practice-line" role="group" aria-labelledby="cent-line-label">
+              <span id="cent-line-label" class="visually-hidden"></span>
+              <div id="digit-line" class="number-ticks">
+                <span class="number-tick" aria-hidden="true"></span>
+                <span class="number-tick" aria-hidden="true"></span>
               </div>
-              <div class="digit-band round-down" role="group" aria-labelledby="round-down-label">
-                <div id="down-digits" class="digit-ticks"></div>
-                <h4 id="round-down-label">1–4 <span>Round down</span></h4>
+              <div class="cent-labels" aria-hidden="true">
+                <strong id="lower-cent"></strong>
+                <span>Halfway</span>
+                <strong id="higher-cent"></strong>
               </div>
             </div>
+            <p id="digit-feedback" role="status"></p>
           </details>
         </div>
       </div>

@@ -16,6 +16,7 @@ const check = byId('check');
 const next = byId('next');
 const send = byId('send-teacher');
 const digitHelp = byId('digit-help');
+const digitLine = byId('digit-line');
 const digitFeedback = byId('digit-feedback');
 
 let level;
@@ -79,11 +80,9 @@ function roundingReason(amount) {
   return `The third digit is ${digit}. Add 1 to the hundredths digit and drop the third digit.`;
 }
 
-function selectDigit(selected) {
-  const previous = digitHelp.querySelector('button[aria-pressed="true"]');
-  previous?.setAttribute('aria-pressed', 'false');
+function selectDigit(selected, digit) {
+  digitLine.querySelector('button[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
   selected.setAttribute('aria-pressed', 'true');
-  const digit = Number(selected.textContent);
   const amount = questions[questionIndex];
   const match = digit === amount % 10;
   digitFeedback.dataset.match = String(match);
@@ -92,16 +91,35 @@ function selectDigit(selected) {
     return;
   }
   const rule = digit >= 5 ? 'Round up.' : 'Round down.';
-  digitFeedback.textContent = `You found ${digit}. ${rule}`;
+  digitFeedback.textContent = `You placed the marker at ${formatAmount(amount)}. ${rule}`;
 }
 
-for (let digit = 9; digit >= 1; digit--) {
+const digitButtons = [];
+for (let digit = 1; digit <= 9; digit++) {
   const tick = document.createElement('button');
   tick.type = 'button';
+  tick.className = 'number-tick';
   tick.textContent = String(digit);
   tick.setAttribute('aria-pressed', 'false');
-  tick.addEventListener('click', () => selectDigit(tick));
-  byId(digit >= 5 ? 'up-digits' : 'down-digits').append(tick);
+  tick.addEventListener('click', () => selectDigit(tick, digit));
+  digitLine.lastElementChild.before(tick);
+  digitButtons.push(tick);
+}
+
+function updateNumberLine(amount) {
+  const lower = Math.floor(amount / 10);
+  const lowerLabel = formatCents(lower);
+  const higherLabel = formatCents(lower + 1);
+  byId('lower-cent').textContent = lowerLabel;
+  byId('higher-cent').textContent = higherLabel;
+  byId('cent-line-label').textContent = `Number line from ${lowerLabel} to ${higherLabel}. Tick 5 is halfway.`;
+  digitButtons.forEach((tick, index) => {
+    const digit = index + 1;
+    tick.setAttribute('aria-label', `Tick ${digit}, ${formatAmount(lower * 10 + digit)}`);
+    tick.setAttribute('aria-pressed', 'false');
+  });
+  digitFeedback.textContent = '';
+  delete digitFeedback.dataset.match;
 }
 
 function showQuestion() {
@@ -109,14 +127,14 @@ function showQuestion() {
   firstAnswer = null;
   solved = false;
   byId('progress').textContent = `Question ${questionIndex + 1} of ${questions.length}`;
-  byId('amount').textContent = formatAmount(questions[questionIndex]);
+  const amount = questions[questionIndex];
+  byId('amount').textContent = formatAmount(amount);
   answer.value = '';
   answer.readOnly = false;
   answer.removeAttribute('aria-invalid');
   feedback.className = '';
   feedback.textContent = '';
-  digitHelp.querySelector('button[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
-  digitFeedback.textContent = '';
+  updateNumberLine(amount);
   check.hidden = false;
   next.hidden = true;
   byId('question-title').focus();
