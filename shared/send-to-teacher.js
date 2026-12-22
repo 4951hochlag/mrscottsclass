@@ -46,7 +46,9 @@ function request(fields,expectedType){
   });
 }
 function subjectForPage(){
-  const section=location.pathname.split('/').filter(Boolean).map(s=>s.toLowerCase())[1]||'';
+  const segments=location.pathname.split('/').filter(Boolean).map(s=>s.toLowerCase());
+  // GitHub Pages project URLs include the repository prefix; custom domains do not.
+  const section=segments[0]==='mrscottsclass'?(segments[1]||''):(segments[0]||'');
   return ({english:'English',math:'Math',french:'French','world-of-work':'World of Work'})[section]||'';
 }
 function mount(options){
