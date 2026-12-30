@@ -33,7 +33,7 @@ function playRecorded(src,fallbackText,rate=.72){
   const fallback=()=>{if(failed||generation!==audioGeneration)return;failed=true;wordAudio=null;speak(fallbackText,rate)};
   a.addEventListener('error',fallback,{once:true});a.play().catch(fallback);
 }
-function playWord(w){playRecorded('../../cvc-audio/'+encodeURIComponent(w.toLowerCase())+'.mp3',w)}
+function playWord(w){const key=w.toLowerCase();/* sip.mp3 has a reported pronunciation error; use whole-word speech until a replacement is verified. */if(key==='sip'){speak(key,.85);return}playRecorded('../../cvc-audio/'+encodeURIComponent(key)+'.mp3',w)}
 function sound(l){
   const samples={a:'a, as in apple',i:'i, as in itch',o:'o, as in octopus',u:'u, as in up',e:'e, as in egg',m:'mmm',s:'sss',f:'fff',n:'nnn',t:'t',p:'p',d:'d',c:'k',k:'k',g:'g',b:'b',h:'h',r:'rrr',l:'lll',w:'w',j:'j',y:'y',v:'vvv',z:'zzz',x:'ks',qu:'kw',q:'kw','s-z':'zzz'};
   const key=PHONEME_ALIASES[l]||l,src=PHONEME_AUDIO[key];
